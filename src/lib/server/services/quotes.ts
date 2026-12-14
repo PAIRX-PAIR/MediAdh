@@ -102,6 +102,12 @@ function totalsSummary(q: Quote) {
   return `${formatCop(t.subtotal)} + IVA = ${formatCop(t.total)}`;
 }
 
+/** Everything of a quote that the client sees as money. */
+function moneyOf(q: Quote): string {
+  const t = quoteTotals(q);
+  return JSON.stringify([q.marginPct, q.ivaPct, t.cost, t.discount, t.subtotal, t.iva, t.total, t.unitPrice]);
+}
+
 /** A minimal open order carrying one step of load, used only to balance machine choice. */
 function pseudoLoad(machineId: string, process: Process, hours: number): Order {
   return {
@@ -192,6 +198,9 @@ export async function updateQuote(principal: Principal, id: string, patch: Parti
       );
       quote.materials = next.materials;
       quote.labor = next.labor;
+    }
+    if (quote.status === "enviada" && !isOwner(principal) && moneyOf(before) !== moneyOf(quote)) {
+      throw forbidden("La cotización ya se envió al cliente: solo gerencia puede cambiar su valor.");
     }
     const changes = diffFields(before, quote, QUOTE_LABELS);
     const priceAfter = totalsSummary(quote);
