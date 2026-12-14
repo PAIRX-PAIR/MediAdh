@@ -225,3 +225,51 @@ describe("avance de fin de turno desde el celular", () => {
     await expect(devices.deviceReportProgress([{ taskId: "otra", status: "completada" }])).rejects.toMatchObject({ status: 404 });
   });
 });
+
+describe("el celular pierde el acceso junto con la cuenta", () => {
+  async function operatorWithPhone() {
+    const boss = await admin();
+    await team.createAccount(boss, {
+      displayName: "Operario Torno",
+      username: "",
+      tempPassword: "",
+      phone: null,
+      kind: "staff",
+      positionId: "tornero-1",
+      replaceCurrent: false,
+      startDate: boss.today,
+      endDate: null,
+      notes: null,
+    });
+    const { code } = (await devices.requestDevice(null)) as { code: string };
+    const operator = (await db.read(["users"])).users.items.find((u) => u.displayName === "Operario Torno")!;
+    await devices.approveDevice(boss, code, operator.id);
+    return { boss, operator };
+  }
+  const order = { type: "material" as const, item: "Tornillos", quantity: null, urgent: false, note: null, taskId: null };
+
+  it("«cerrar sesión en todos» revoca sus celulares", async () => {
+    const { operator } = await operatorWithPhone();
+    const { signOutEverywhere } = await import("./auth");
+    await signOutEverywhere({ user: operator } as unknown as Principal);
+    expect(await devices.deviceState()).toEqual({ status: "revocado" });
+    await expect(devices.deviceRequest(order)).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("terminar el contrato revoca el celular", async () => {
+    const { boss } = await operatorWithPhone();
+    await team.endContract(boss, "tornero-1", null);
+    expect((await db.read(["devices"])).devices.items[0]!.status).toBe("revocado");
+    await expect(devices.deviceBoard()).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("un contrato vencido deja el celular sin acceso", async () => {
+    await operatorWithPhone();
+    await db.transact(["positions"], "vence", ({ positions }) => {
+      const contract = positions.items.find((p) => p.id === "tornero-1")!.contract!;
+      contract.startDate = "2020-01-01";
+      contract.endDate = "2020-02-01";
+    });
+    await expect(devices.deviceRequest(order)).rejects.toMatchObject({ status: 403 });
+  });
+});

@@ -8,6 +8,7 @@ import {
   type AuditEntry,
   type ChangeEntry,
   type Collection,
+  type Device,
   type FieldChange,
   type Notification,
   type NotificationType,
@@ -26,6 +27,15 @@ export function folio(prefix: string, seq: number) {
 export function nextSeq<T>(collection: Collection<T>): number {
   collection.seq += 1;
   return collection.seq;
+}
+
+/** Removes the access of every phone of an account (sign-out everywhere, password, contract). */
+export function revokeDevicesOf(devices: Collection<Device>, userId: string) {
+  for (const device of devices.items) {
+    if (device.userId !== userId || device.status === "revocado") continue;
+    device.status = "revocado";
+    device.revokedAt = nowIso();
+  }
 }
 
 export interface Actor {

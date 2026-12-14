@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies } from "next/headers";
-import { activeHolderId } from "@/lib/domain/contracts";
+import { activeHolderId, evaluateAccess } from "@/lib/domain/contracts";
 import type { Device } from "@/lib/domain/schema";
 import { todayIn, zonedInstant } from "@/lib/domain/time";
 import type { Principal } from "../auth/principal";
@@ -86,14 +86,15 @@ export type DeviceState =
 async function resolveDevice(): Promise<{ device: Device | null; state: DeviceState }> {
   const secret = await readDeviceSecret();
   if (!secret) return { device: null, state: { status: "ninguno" } };
-  const { devices, users } = await getDb().read(["devices", "users"]);
+  const { devices, users, positions, settings } = await getDb().read(["devices", "users", "positions", "settings"]);
   const hash = hashSecret(secret);
   const device = devices.items.find((d) => d.secretHash === hash) ?? null;
   if (!device) return { device, state: { status: "ninguno" } };
   if (device.status === "revocado") return { device, state: { status: "revocado" } };
   if (device.status === "aprobado") {
     const user = users.items.find((u) => u.id === device.userId);
-    if (!user || user.status !== "active") return { device, state: { status: "revocado" } };
+    // La cuenta y el contrato se revisan en cada petición, igual que en la app.
+    if (!user || !evaluateAccess(user, positions.items, todayIn(settings.timezone), { staffLogin: true }).ok) return { device, state: { status: "revocado" } };
     // Un celular autorizado vale 90 días: después se vuelve a autorizar con un código nuevo.
     if (device.approvedAt && Date.parse(device.approvedAt) + DEVICE_DAYS * 86_400_000 <= Date.now()) return { device, state: { status: "vencido" } };
     return { device, state: { status: "aprobado", operator: user.displayName } };
