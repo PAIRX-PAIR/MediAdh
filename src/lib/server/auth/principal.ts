@@ -46,6 +46,7 @@ export async function resolvePrincipal(): Promise<PrincipalResult> {
   const { users, positions, settings } = await getDb().read(["users", "positions", "settings"]);
   const user = users.items.find((u) => u.id === claims.sub);
   if (!user || user.sessionVersion !== claims.sv) return { status: "anonymous" };
+  if (user.revokedSessions?.some((s) => s.id === claims.sid)) return { status: "anonymous" };
 
   const today = todayIn(settings.timezone);
 

@@ -7,7 +7,7 @@ import { hashPassword, passwordProblems } from "../auth/password";
 import type { Principal } from "../auth/principal";
 import { badRequest, conflict, forbidden, notFound } from "../http";
 import { getDb } from "../store";
-import { actorOf, adminUserIds, audit, newId, normalizeUsername, nowIso, pushNotification, USERNAME_PATTERN } from "./common";
+import { actorOf, adminUserIds, audit, newId, normalizeUsername, nowIso, pushNotification, USERNAME_PATTERN, revokeDevicesOf } from "./common";
 
 interface ContractTerms {
   startDate: string;
@@ -62,7 +62,7 @@ function ensureAdminRemains(users: User[], positions: Position[], today: string)
   }
 }
 
-type TeamDocs = Pick<Database, "users" | "positions" | "notifications" | "audit">;
+type TeamDocs = Pick<Database, "users" | "positions" | "notifications" | "audit" | "devices">;
 
 function installContract(
   docs: TeamDocs,
@@ -108,7 +108,7 @@ export async function approveRegistration(
   input: { mode: "staff" | "admin"; positionId: string | null; replaceCurrent: boolean } & ContractTerms,
 ) {
   if (input.mode === "staff") validateTerms(input);
-  return getDb().transact(["users", "positions", "notifications", "audit"], "Aprueba solicitud de acceso", (docs) => {
+  return getDb().transact(["users", "positions", "notifications", "audit", "devices"], "Aprueba solicitud de acceso", (docs) => {
     const user = findUser(docs.users, userId);
     if (user.status !== "pending" && user.status !== "rejected") throw conflict("Esta solicitud ya fue atendida.");
     const today = principal.today;
@@ -200,7 +200,7 @@ export async function createAccount(
   }
   const passwordHash = await hashPassword(tempPassword);
 
-  return getDb().transact(["users", "positions", "notifications", "audit"], "Crea una cuenta", (docs) => {
+  return getDb().transact(["users", "positions", "notifications", "audit", "devices"], "Crea una cuenta", (docs) => {
     if (docs.users.items.some((u) => u.username === username)) throw conflict("Ese usuario ya existe.", "username_taken");
     const now = nowIso();
     const user: User = {
@@ -254,7 +254,7 @@ export async function assignContract(
   input: { userId: string; replaceCurrent: boolean } & ContractTerms,
 ) {
   validateTerms(input);
-  return getDb().transact(["users", "positions", "notifications", "audit"], "Asigna contrato", (docs) => {
+  return getDb().transact(["users", "positions", "notifications", "audit", "devices"], "Asigna contrato", (docs) => {
     const position = findPosition(docs.positions, positionId);
     const user = findUser(docs.users, input.userId);
     if (user.kind !== "staff") throw badRequest("Las cuentas de administrador no ocupan puestos.");
@@ -293,13 +293,14 @@ function endContractOn(docs: TeamDocs, principal: Principal, position: Position,
   if (!contract) return;
   const holder = docs.users.items.find((u) => u.id === contract.userId);
   if (holder) holder.sessionVersion += 1; // immediate sign-out
+  revokeDevicesOf(docs.devices, contract.userId);
   archiveContract(position, reason);
   position.updatedAt = nowIso();
   audit(docs.audit, actorOf(principal), "contrato_terminado", position.id, `${contract.personName}: ${reason}`);
 }
 
 export async function endContract(principal: Principal, positionId: string, reason: string | null) {
-  await getDb().transact(["users", "positions", "notifications", "audit"], "Termina contrato", (docs) => {
+  await getDb().transact(["users", "positions", "notifications", "audit", "devices"], "Termina contrato", (docs) => {
     const position = findPosition(docs.positions, positionId);
     if (!position.contract) throw notFound("Este puesto ya está vacante.");
     endContractOn(docs, principal, position, reason ?? "terminado por el administrador");
@@ -371,7 +372,7 @@ export async function updateUser(
   userId: string,
   input: { displayName?: string; phone?: string | null; status?: "active" | "disabled"; unlock?: boolean },
 ) {
-  await getDb().transact(["users", "positions", "audit"], "Actualiza una cuenta", ({ users, positions, audit: log }) => {
+  await getDb().transact(["users", "positions", "devices", "audit"], "Actualiza una cuenta", ({ users, positions, devices, audit: log }) => {
     const user = findUser(users, userId);
     if (input.status && user.id === principal.user.id) throw forbidden("No puedes desactivar tu propia cuenta.");
     if (input.status && (user.status === "pending" || user.status === "rejected")) {
@@ -384,7 +385,10 @@ export async function updateUser(
     if (input.phone !== undefined) user.phone = input.phone;
     if (input.status && input.status !== user.status) {
       user.status = input.status;
-      if (input.status === "disabled") user.sessionVersion += 1;
+      if (input.status === "disabled") {
+        user.sessionVersion += 1;
+        revokeDevicesOf(devices, user.id);
+      }
     }
     if (input.unlock) {
       user.failedLogins = 0;
@@ -403,11 +407,12 @@ export async function resetPassword(principal: Principal, userId: string, tempPa
   const problem = passwordProblems(tempPassword, { username: target.username });
   if (problem) throw badRequest(problem, "weak_password");
   const passwordHash = await hashPassword(tempPassword);
-  await getDb().transact(["users", "audit"], "Restablece contraseña", ({ users: draft, audit: log }) => {
+  await getDb().transact(["users", "devices", "audit"], "Restablece contraseña", ({ users: draft, devices, audit: log }) => {
     const user = findUser(draft, userId);
     user.passwordHash = passwordHash;
     user.mustChangePassword = true;
     user.sessionVersion += 1;
+    revokeDevicesOf(devices, user.id);
     user.failedLogins = 0;
     user.lockedUntil = null;
     user.updatedAt = nowIso();

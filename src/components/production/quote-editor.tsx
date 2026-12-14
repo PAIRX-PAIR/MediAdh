@@ -462,7 +462,7 @@ export function QuoteEditorModal({ quote, onClose, onCreated }: { quote: QuoteVi
                     El cliente la rechazó
                   </Button>
                 )}
-                {quote.status === "rechazada" && (
+                {quote.status === "rechazada" && data.me.scope === "total" && (
                   <Button variant="ghost" block icon={<Undo2 className="size-4" />} onClick={() => void action("draft", { action: "draft" }, "Volvió a borrador")}>
                     Volver a borrador
                   </Button>

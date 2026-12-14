@@ -5,11 +5,11 @@ import type { Notification, User } from "@/lib/domain/schema";
 import { todayIn } from "@/lib/domain/time";
 import { burnPasswordCheck, hashPassword, needsRehash, passwordProblems, verifyPassword } from "../auth/password";
 import type { Principal } from "../auth/principal";
-import { createSessionToken, isTrustedFor } from "../auth/session";
+import { createSessionToken, isTrustedFor, SESSION_DAYS, verifySessionToken } from "../auth/session";
 import { badRequest, conflict, forbidden, HttpError, tooMany } from "../http";
 import { consume } from "../rate-limit";
 import { getDb } from "../store";
-import { audit, newId, normalizeUsername, nowIso, pushNotification, USERNAME_PATTERN } from "./common";
+import { audit, newId, normalizeUsername, nowIso, pushNotification, revokeDevicesOf, USERNAME_PATTERN } from "./common";
 
 const GENERIC_LOGIN_ERROR = "Usuario o contraseña incorrectos.";
 const LOCK_STEPS = [
@@ -260,12 +260,13 @@ export async function changePassword(principal: Principal, input: { currentPassw
   if (problem) throw badRequest(problem, "weak_password");
 
   const passwordHash = await hashPassword(input.newPassword);
-  const updated = await getDb().transact(["users", "audit"], "Cambio de contraseña", ({ users, audit: log }) => {
+  const updated = await getDb().transact(["users", "devices", "audit"], "Cambio de contraseña", ({ users, devices, audit: log }) => {
     const user = users.items.find((u) => u.id === principal.user.id);
     if (!user) throw forbidden();
     user.passwordHash = passwordHash;
     user.mustChangePassword = false;
     user.sessionVersion += 1; // sign out every other device
+    revokeDevicesOf(devices, user.id);
     user.updatedAt = nowIso();
     audit(log, { id: user.id, name: user.displayName }, "contrasena_cambiada", user.id);
     return user;
@@ -284,10 +285,25 @@ export async function acceptConsent(principal: Principal) {
   });
 }
 
+/** "Cerrar sesión": voids this token (and its renewals); other sign-ins stay open. */
+export async function revokeSession(token: string) {
+  const claims = await verifySessionToken(token);
+  const sid = claims?.sid;
+  if (!claims || !sid) return;
+  await getDb().transact(["users"], "Cierre de sesión", ({ users }) => {
+    const user = users.items.find((u) => u.id === claims.sub);
+    if (!user || user.sessionVersion !== claims.sv) return;
+    const open = (user.revokedSessions ?? []).filter((s) => Date.parse(s.until) > Date.now() && s.id !== sid);
+    user.revokedSessions = [...open, { id: sid, until: new Date(Date.now() + SESSION_DAYS * 86_400_000).toISOString() }];
+  });
+}
+
 export async function signOutEverywhere(principal: Principal) {
-  await getDb().transact(["users"], "Cierre de sesión en todos los dispositivos", ({ users }) => {
+  await getDb().transact(["users", "devices"], "Cierre de sesión en todos los dispositivos", ({ users, devices }) => {
     const user = users.items.find((u) => u.id === principal.user.id);
-    if (user) user.sessionVersion += 1;
+    if (!user) return;
+    user.sessionVersion += 1;
+    revokeDevicesOf(devices, user.id);
   });
 }
 

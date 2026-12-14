@@ -830,3 +830,32 @@ describe("autorización de fechas: propone producción, decide gerencia", () => 
     expect((await db.read(["orders"])).orders.items.find((o) => o.id === order.id)!.due).toBeNull();
   });
 });
+
+describe("cotización enviada: el dinero solo lo cambia gerencia", () => {
+  it("coordinación edita el texto pero no el valor; gerencia sí puede", async () => {
+    const { admin } = await setup();
+    const coord: Principal = { ...admin, scope: "gestion" };
+    const quote = await quotes.createQuote(admin, {
+      clientId: null,
+      clientName: "Cliente de mostrador",
+      title: "Buje",
+      description: "",
+      quantity: 2,
+      materials: [{ description: "Bronce", quantity: 1, unitCost: 100_000 }],
+      labor: [],
+      difficulty: 1,
+      urgent: false,
+      marginPct: 30,
+      ivaPct: null,
+      validDays: null,
+      notes: "",
+    });
+    await quotes.setQuoteStatus(coord, quote.id, "enviada");
+    for (const patch of [{ discountValue: 50 }, { marginPct: 5 }, { ivaPct: 0 }, { quantity: 4 }, { materials: [] }]) {
+      await expect(quotes.updateQuote(coord, quote.id, patch)).rejects.toMatchObject({ status: 403 });
+    }
+    // Guardar el formulario completo sin tocar cifras sigue funcionando.
+    expect(await quotes.updateQuote(coord, quote.id, { title: "Buje de bronce", marginPct: 30, discountValue: 0 })).toMatchObject({ title: "Buje de bronce" });
+    expect(await quotes.updateQuote(admin, quote.id, { discountValue: 10 })).toMatchObject({ discountValue: 10 });
+  });
+});

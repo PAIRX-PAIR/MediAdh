@@ -27,6 +27,8 @@ Importa `PAIRX-PAIR/MediAdh` en Vercel (framework Next.js, Node 24). Variables d
 | `ADMIN_BOOTSTRAP_2_USERNAME`, `_2_NAME`, `_2_PASSWORD_HASH` | segundo administrador, igual que el anterior |
 | `ANDROID_PACKAGE_ID`, `ANDROID_CERT_SHA256` | ver `docs/APK.md` (cuando generes el APK) |
 
+En producción la app no arranca sin base de datos persistente (falla en vez de guardar en memoria y perder todo). Solo para una demostración desechable se puede definir `ALLOW_EPHEMERAL_DATA=on` (o `DATA_BACKEND=memory`).
+
 `SETUP_KEY` ya no hace falta si usas el administrador declarado. Si prefieres `/setup`, defínela, crea el admin y bórrala.
 
 ## 3. Cron de recordatorios

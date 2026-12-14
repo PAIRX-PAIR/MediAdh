@@ -1,11 +1,12 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
 import { isProduction, sessionSecret } from "../env";
 
 /** `__Host-` binds the cookie to this exact origin over HTTPS with Path=/. */
 export const SESSION_COOKIE = isProduction ? "__Host-smi_session" : "smi_session";
-const SESSION_DAYS = 30;
+export const SESSION_DAYS = 30;
 /** Tokens older than this are re-issued on activity (sliding expiration). */
 const RENEW_AFTER_SECONDS = 7 * 24 * 3600;
 const ISSUER = "smi-taller";
@@ -18,6 +19,8 @@ export interface SessionClaims {
   sub: string;
   /** Must match the user's sessionVersion; bumping it revokes all sessions. */
   sv: number;
+  /** Identifies this sign-in across renewals, so "cerrar sesión" can void it. */
+  sid?: string;
   iat: number;
   exp: number;
   /**
@@ -27,10 +30,16 @@ export interface SessionClaims {
   act?: { sub: string; sv: number };
 }
 
-export async function createSessionToken(userId: string, sessionVersion: number, actor?: { id: string; sessionVersion: number }): Promise<string> {
+export async function createSessionToken(
+  userId: string,
+  sessionVersion: number,
+  actor?: { id: string; sessionVersion: number },
+  sid: string = randomUUID(),
+): Promise<string> {
   return new SignJWT(actor ? { sv: sessionVersion, act: { sub: actor.id, sv: actor.sessionVersion } } : { sv: sessionVersion })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setSubject(userId)
+    .setJti(sid)
     .setIssuer(ISSUER)
     .setAudience(AUDIENCE)
     .setIssuedAt()
@@ -57,7 +66,9 @@ export async function verifySessionToken(token: string): Promise<SessionClaims |
     // A malformed actor claim must never degrade into a plain session of `sub`.
     const act = readActor(payload.act);
     if (payload.act !== undefined && !act) return null;
-    return { sub: payload.sub, sv: payload.sv, iat: payload.iat!, exp: payload.exp!, ...(act ? { act } : {}) };
+    // Tokens issued before `jti` existed get a stable id, so they can be closed too.
+    const sid = payload.jti ?? `${payload.sub}:${payload.iat}`;
+    return { sub: payload.sub, sv: payload.sv, sid, iat: payload.iat!, exp: payload.exp!, ...(act ? { act } : {}) };
   } catch {
     return null;
   }
