@@ -16,11 +16,29 @@ export type DataBackend = "github" | "file" | "memory";
 
 export const isProduction = process.env.NODE_ENV === "production";
 
+let ephemeralWarned = false;
+function ephemeral(): DataBackend {
+  if (isProduction && !ephemeralWarned) {
+    ephemeralWarned = true;
+    console.warn("[smi] Datos EN MEMORIA: todo se pierde al reiniciar o cambiar de instancia.");
+  }
+  return "memory";
+}
+
+/**
+ * In production, memory is used only when asked for (DATA_BACKEND=memory or
+ * ALLOW_EPHEMERAL_DATA=on): a missing token must fail, not silently lose data.
+ */
 export function dataBackend(): DataBackend {
   const explicit = process.env.DATA_BACKEND?.trim();
-  if (explicit === "github" || explicit === "file" || explicit === "memory") return explicit;
+  if (explicit === "github" || explicit === "file") return explicit;
+  if (explicit === "memory") return ephemeral();
   if (process.env.GITHUB_DATA_TOKEN) return "github";
-  return isProduction ? "memory" : "file";
+  if (!isProduction) return "file";
+  if (process.env.ALLOW_EPHEMERAL_DATA === "on") return ephemeral();
+  throw new ConfigError(
+    "No hay base de datos persistente: configura GITHUB_DATA_REPO y GITHUB_DATA_TOKEN (o, solo para una demostración, ALLOW_EPHEMERAL_DATA=on).",
+  );
 }
 
 /** Demo mode: in-memory data seeded with sample records, public demo credentials. */
