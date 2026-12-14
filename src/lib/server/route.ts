@@ -62,7 +62,7 @@ export function route<A extends Access>(
 
       // Sliding session: re-issue long-lived tokens while the user is active.
       if (principal && !principal.impersonator && !options.manageSession && shouldRenew(principal.claims)) {
-        await setSessionCookie(await createSessionToken(principal.user.id, principal.user.sessionVersion));
+        await setSessionCookie(await createSessionToken(principal.user.id, principal.user.sessionVersion, undefined, principal.claims.sid));
       }
       return response;
     } catch (error) {

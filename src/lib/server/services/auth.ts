@@ -5,7 +5,7 @@ import type { Notification, User } from "@/lib/domain/schema";
 import { todayIn } from "@/lib/domain/time";
 import { burnPasswordCheck, hashPassword, needsRehash, passwordProblems, verifyPassword } from "../auth/password";
 import type { Principal } from "../auth/principal";
-import { createSessionToken, isTrustedFor } from "../auth/session";
+import { createSessionToken, isTrustedFor, SESSION_DAYS, verifySessionToken } from "../auth/session";
 import { badRequest, conflict, forbidden, HttpError, tooMany } from "../http";
 import { consume } from "../rate-limit";
 import { getDb } from "../store";
@@ -282,6 +282,19 @@ export async function acceptConsent(principal: Principal) {
     user.consentVersion = settings.legal.policyVersion;
     user.updatedAt = user.consentAt;
     audit(log, { id: user.id, name: user.displayName }, "autorizacion_datos", user.id, settings.legal.policyVersion);
+  });
+}
+
+/** "Cerrar sesión": voids this token (and its renewals); other sign-ins stay open. */
+export async function revokeSession(token: string) {
+  const claims = await verifySessionToken(token);
+  const sid = claims?.sid;
+  if (!claims || !sid) return;
+  await getDb().transact(["users"], "Cierre de sesión", ({ users }) => {
+    const user = users.items.find((u) => u.id === claims.sub);
+    if (!user || user.sessionVersion !== claims.sv) return;
+    const open = (user.revokedSessions ?? []).filter((s) => Date.parse(s.until) > Date.now() && s.id !== sid);
+    user.revokedSessions = [...open, { id: sid, until: new Date(Date.now() + SESSION_DAYS * 86_400_000).toISOString() }];
   });
 }
 

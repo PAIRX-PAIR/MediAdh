@@ -36,6 +36,8 @@ export const userSchema = z.object({
   mustChangePassword: z.boolean().default(false),
   /** Bumped to revoke every session of the user. */
   sessionVersion: z.number().int().nonnegative().default(0),
+  /** Sessions closed with "cerrar sesión", kept until their token can no longer be valid. */
+  revokedSessions: z.array(z.object({ id: z.string(), until: isoDateTime })).optional(),
   failedLogins: z.number().int().nonnegative().default(0),
   lockedUntil: isoDateTime.nullable().default(null),
   createdAt: isoDateTime,
