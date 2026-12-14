@@ -218,6 +218,10 @@ export async function setQuoteStatus(principal: Principal, id: string, to: "envi
     if (!quote) throw notFound("Cotización no encontrada.");
     if (quote.status === "aprobada") throw conflict("La cotización ya fue aprobada y tiene su orden de trabajo.");
     const from = quote.status;
+    // Sin esto, coordinación la devuelve a borrador, cambia el valor y la reenvía.
+    if (to === "borrador" && (from === "enviada" || from === "rechazada") && !isOwner(principal)) {
+      throw forbidden("Solo gerencia puede devolver a borrador una cotización ya enviada.");
+    }
     if (to === "enviada") {
       if (quote.materials.length === 0 && quote.labor.length === 0) throw badRequest("Agrega materiales u horas antes de enviarla.");
       // Al enviarse, el borrador queda con la regla vigente congelada.
