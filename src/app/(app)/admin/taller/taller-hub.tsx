@@ -1,5 +1,6 @@
 "use client";
 
+import { plural } from "@/lib/domain/plural";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -31,7 +32,7 @@ export function TallerHub() {
 
   const summaries: Record<(typeof TALLER_SECTIONS)[number]["href"], Summary> = {
     "/admin/ordenes": {
-      line: `${open.length} abiertas · ${late.length} vencidas`,
+      line: `${plural(open.length, "abierta", "abiertas")} · ${plural(late.length, "vencida", "vencidas")}`,
       details: [
         ["Abiertas", open.length],
         ["Listas para entregar", ready.length],
@@ -47,7 +48,7 @@ export function TallerHub() {
       ],
     },
     "/admin/maquinas": {
-      line: `${active.length - stopped} disponibles · ${saturated} saturadas${stopped ? ` · ${stopped} en mantenimiento` : ""}`,
+      line: `${plural(active.length - stopped, "disponible", "disponibles")} · ${plural(saturated, "saturada", "saturadas")}${stopped ? ` · ${stopped} en mantenimiento` : ""}`,
       details: [
         ["Activas", active.length],
         ["Saturadas", saturated],
@@ -66,19 +67,19 @@ export function TallerHub() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow="Taller" title="Taller" description="Las cuatro áreas del taller. Abre una, o toca «Detalle» para ver más sin salir." />
+      <PageHeader title="Taller" description="Las cuatro áreas del taller. Abre una, o toca «Detalle» para ver más sin salir." />
       <ul className="flex flex-col gap-3">
         {TALLER_SECTIONS.map((s) => {
           const Icon = s.icon;
           const sum = summaries[s.href];
           return (
-            <li key={s.href} className="hud-panel overflow-hidden">
-              <Link href={s.href} className="flex items-center gap-3 p-4 transition-colors hover:bg-white/5">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-glow/40 bg-navy-800/70 text-glow" aria-hidden>
+            <li key={s.href} className="card overflow-hidden">
+              <Link href={s.href} className="flex items-center gap-3 p-4 transition-colors hover:bg-hover">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-panel-2 text-ink-soft" aria-hidden>
                   <Icon className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-lg font-bold text-ink">{s.label}</span>
+                  <span className="block text-lg font-semibold text-ink">{s.label}</span>
                   <span className="block truncate text-sm text-muted">{sum.line}</span>
                 </span>
                 <ArrowRight className="size-5 shrink-0 text-muted" aria-hidden />

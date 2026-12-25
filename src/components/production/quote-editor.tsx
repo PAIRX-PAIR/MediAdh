@@ -59,7 +59,7 @@ function withPayment(notes: string, plan: string) {
   return lines.join("\n").trimEnd();
 }
 
-const STATUS_TONE = { borrador: "neutral", enviada: "glow", aprobada: "done", rechazada: "blocked", vencida: "pending" } as const;
+const STATUS_TONE = { borrador: "neutral", enviada: "accent", aprobada: "done", rechazada: "blocked", vencida: "pending" } as const;
 
 export function QuoteStatusChip({ quote, today }: { quote: Pick<Quote, "status" | "issuedAt" | "createdAt" | "validDays">; today: string }) {
   const s = quoteDisplayStatus(quote, today);
@@ -246,7 +246,7 @@ export function QuoteEditorModal({ quote, onClose, onCreated }: { quote: QuoteVi
             <p className="mb-2 text-sm font-medium text-ink-soft">Materiales</p>
             <div className="flex flex-col gap-2">
               {form.materials.map((m, i) => (
-                <div key={m.id ?? `m-${i}`} className="grid grid-cols-[1fr_6rem] gap-2 rounded-xl border border-line bg-night/50 p-3 sm:grid-cols-[1fr_6rem_9rem_auto]">
+                <div key={m.id ?? `m-${i}`} className="grid grid-cols-[1fr_6rem] gap-2 rounded-xl border border-line bg-night p-3 sm:grid-cols-[1fr_6rem_9rem_auto]">
                   <Input aria-label="Material" placeholder="Material" className="col-span-2 sm:col-span-1" value={m.description} onChange={(e) => set("materials", form.materials.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)))} />
                   <NumberInput value={m.quantity} onChange={(v) => set("materials", form.materials.map((x, j) => (j === i ? { ...x, quantity: v ?? 0 } : x)))} />
                   <MoneyInput value={m.unitCost} allowEmpty={false} onChange={(v) => set("materials", form.materials.map((x, j) => (j === i ? { ...x, unitCost: v ?? 0 } : x)))} />
@@ -265,7 +265,7 @@ export function QuoteEditorModal({ quote, onClose, onCreated }: { quote: QuoteVi
             <p className="mb-2 text-sm font-medium text-ink-soft">Horas por máquina</p>
             <div className="flex flex-col gap-2">
               {form.labor.map((l, i) => (
-                <div key={l.id ?? `l-${i}`} className="grid grid-cols-2 gap-2 rounded-xl border border-line bg-night/50 p-3 sm:grid-cols-[10rem_1fr_6.5rem_9rem_auto]">
+                <div key={l.id ?? `l-${i}`} className="grid grid-cols-2 gap-2 rounded-xl border border-line bg-night p-3 sm:grid-cols-[10rem_1fr_6.5rem_9rem_auto]">
                   <Select
                     aria-label="Máquina"
                     value={l.machineId ? `m:${l.machineId}` : `p:${l.process}`}
@@ -377,8 +377,8 @@ export function QuoteEditorModal({ quote, onClose, onCreated }: { quote: QuoteVi
         </fieldset>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-0 lg:self-start">
-          <div className="rounded-xl border border-line bg-night/50 p-4">
-            <p className="mb-3 font-display font-semibold text-ink">Dificultad</p>
+          <div className="rounded-xl border border-line bg-night p-4">
+            <p className="mb-3 font-semibold text-ink">Dificultad</p>
             <Segmented<"1" | "2" | "3">
               label="Dificultad"
               value={String(form.difficulty) as "1" | "2" | "3"}
@@ -391,7 +391,7 @@ export function QuoteEditorModal({ quote, onClose, onCreated }: { quote: QuoteVi
               className="[&>button]:flex-1 [&>button]:justify-center"
             />
             <label className="mt-3 flex items-start gap-3 rounded-lg border border-line p-2.5 text-sm text-ink-soft">
-              <input type="checkbox" disabled={locked} checked={form.urgent} onChange={(e) => set("urgent", e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-glow)]" />
+              <input type="checkbox" disabled={locked} checked={form.urgent} onChange={(e) => set("urgent", e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-accent)]" />
               <span>
                 <strong className="text-ink">Urgente</strong>: hay que bajar la pieza que está montada en la máquina (va primero en la cola).
               </span>
@@ -399,7 +399,7 @@ export function QuoteEditorModal({ quote, onClose, onCreated }: { quote: QuoteVi
             <p className="mt-2 text-xs text-muted">La dificultad y la urgencia ordenan la cola y la planeación; no cambian el precio. La utilidad la pones tú arriba.</p>
           </div>
 
-          <dl className="tabular flex flex-col gap-1.5 rounded-xl border border-glow/30 bg-navy-900/60 p-4 text-sm">
+          <dl className="tabular flex flex-col gap-1.5 rounded-xl border border-accent/30 bg-panel-2 p-4 text-sm">
             <Row label="Materiales" value={formatCop(totals.materials)} />
             <Row label={`Horas máquina (${totals.totalHours} h)`} value={formatCop(totals.labor)} />
             <Row label="Costo directo" value={formatCop(totals.cost)} strong />
@@ -409,8 +409,8 @@ export function QuoteEditorModal({ quote, onClose, onCreated }: { quote: QuoteVi
             <Row label="Subtotal (antes de IVA)" value={formatCop(totals.subtotal)} strong />
             <Row label={`IVA ${form.ivaPct ?? 0} %`} value={formatCop(totals.iva)} />
             <div className="mt-1 flex items-baseline justify-between border-t border-line pt-2">
-              <dt className="font-display font-semibold text-ink">Total</dt>
-              <dd className="font-display text-2xl font-bold text-glow">{formatCop(totals.total)}</dd>
+              <dt className=" font-semibold text-ink">Total</dt>
+              <dd className=" text-2xl font-semibold text-accent">{formatCop(totals.total)}</dd>
             </div>
             {form.quantity > 1 && <Row label="Precio por pieza (sin IVA)" value={formatCop(totals.unitPrice)} />}
           </dl>
@@ -424,8 +424,8 @@ export function QuoteEditorModal({ quote, onClose, onCreated }: { quote: QuoteVi
           )}
 
           {commit && !locked && complete && (
-            <div className="rounded-xl border border-line bg-night/50 p-4">
-              <p className="hud-label mb-2">Programación</p>
+            <div className="rounded-xl border border-line bg-night p-4">
+              <p className="eyebrow mb-2">Programación</p>
               <Input type="date" aria-label="Fecha de entrega a ofrecer" min={data.today} value={commitDate} onChange={(e) => setCommitDate(e.target.value)} className="mb-2" />
               <CommitVerdict answer={commit} compact />
             </div>
@@ -443,7 +443,7 @@ export function QuoteEditorModal({ quote, onClose, onCreated }: { quote: QuoteVi
                   href={`/imprimir/cotizacion/${quote.id}`}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line-strong font-display text-[15px] font-semibold text-ink-soft hover:border-glow/60 hover:text-ink"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line-strong text-[15px] font-semibold text-ink-soft hover:border-line-strong hover:text-ink"
                 >
                   <Printer className="size-4" aria-hidden /> Imprimir / PDF
                 </a>
@@ -495,7 +495,7 @@ export function QuoteEditorModal({ quote, onClose, onCreated }: { quote: QuoteVi
                   </Button>
                 )}
                 {quote.orderId && (
-                  <a href={`/admin/ordenes?o=${quote.orderId}`} className="inline-flex h-11 items-center justify-center gap-2 font-semibold text-glow hover:underline">
+                  <a href={`/admin/ordenes?o=${quote.orderId}`} className="inline-flex h-11 items-center justify-center gap-2 font-semibold text-accent hover:underline">
                     <FileCheck2 className="size-4" aria-hidden /> Ver la orden de trabajo
                   </a>
                 )}

@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const expected = `Bearer ${secret}`;
   const ok =
     Boolean(secret && secret.length >= 16) &&
-    given.length === expected.length &&
+    Buffer.byteLength(given) === Buffer.byteLength(expected) &&
     timingSafeEqual(Buffer.from(given), Buffer.from(expected));
   if (!ok) return json({ error: "No autorizado." }, { status: 401 });
   try {

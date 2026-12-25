@@ -38,7 +38,7 @@ export function TaskDetailModal({ task, onClose, adminActions }: { task: Task; o
       title={task.title}
       description={
         <span className="flex flex-wrap items-center gap-2">
-          <span className="font-mono font-semibold text-glow">{brief?.folio ?? task.folio}</span>
+          <span className="font-mono font-semibold text-ink">{brief?.folio ?? task.folio}</span>
           <Chip tone={TASK_STATUS_TONE[task.status]} dot>
             {TASK_STATUS_LABEL[task.status]}
           </Chip>
@@ -46,7 +46,6 @@ export function TaskDetailModal({ task, onClose, adminActions }: { task: Task; o
         </span>
       }
     >
-      {task.priority === "urgente" && <div className="hazard-stripe -mx-5 -mt-4 mb-4 h-2" aria-hidden />}
       <div className="flex flex-col gap-5">
         {adminActions && <div className="flex flex-wrap gap-2 border-b border-line pb-4">{adminActions}</div>}
         {/* Primary actions: one obvious next step. */}
@@ -74,7 +73,7 @@ export function TaskDetailModal({ task, onClose, adminActions }: { task: Task; o
           {task.status !== "completada" && (
             <Link
               href={`/solicitudes?nueva=1&tarea=${task.id}`}
-              className="inline-flex h-13 items-center justify-center gap-2.5 rounded-xl border border-line-strong bg-panel-2/80 px-5 font-display font-semibold text-ink transition-colors hover:border-glow/60"
+              className="inline-flex h-13 items-center justify-center gap-2.5 rounded-xl border border-line-strong bg-panel-2 px-5 font-semibold text-ink transition-colors hover:border-line-strong"
             >
               <PackagePlus className="size-5" aria-hidden /> Pedir material
             </Link>
@@ -87,25 +86,25 @@ export function TaskDetailModal({ task, onClose, adminActions }: { task: Task; o
         </div>
 
         {task.status === "bloqueada" && task.blockedReason && (
-          <p className="flex items-center gap-2 rounded-xl border border-blocked/40 bg-blocked/10 p-3 text-sm font-semibold text-[#ffb3b8]">
+          <p className="flex items-center gap-2 rounded-xl border border-blocked/40 bg-blocked/10 p-3 text-sm font-semibold text-blocked">
             <AlertOctagon className="size-5 shrink-0" aria-hidden /> {task.blockedReason}
           </p>
         )}
 
         {task.quantity !== null && (
-          <section className="rounded-xl border border-line bg-night/50 p-4">
-            <p className="hud-label mb-3">Piezas terminadas</p>
+          <section className="rounded-xl border border-line bg-night p-4">
+            <p className="eyebrow mb-3">Piezas terminadas</p>
             <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
                 aria-label="Una pieza menos"
                 disabled={!canEditCount || task.quantityDone <= 0 || busy !== null}
                 onClick={() => void update("minus", { quantityDone: task.quantityDone - 1 })}
-                className="grid size-16 place-items-center rounded-2xl border border-line-strong bg-panel-2 text-ink transition-transform active:scale-95 disabled:opacity-40"
+                className="grid size-16 place-items-center rounded-2xl border border-line-strong bg-panel-2 text-ink transition-colors disabled:opacity-40"
               >
                 <Minus className="size-7" />
               </button>
-              <p className="tabular text-center font-display text-5xl font-bold text-ink" aria-live="polite">
+              <p className="tabular text-center text-5xl font-semibold text-ink" aria-live="polite">
                 {task.quantityDone}
                 <span className="text-2xl text-muted">/{task.quantity}</span>
               </p>
@@ -114,7 +113,7 @@ export function TaskDetailModal({ task, onClose, adminActions }: { task: Task; o
                 aria-label="Una pieza más"
                 disabled={!canEditCount || task.quantityDone >= task.quantity || busy !== null}
                 onClick={() => void update("plus", { quantityDone: task.quantityDone + 1, ...(task.status === "pendiente" ? { status: "en_proceso" as const } : {}) })}
-                className="grid size-16 place-items-center rounded-2xl border border-done/50 bg-done/15 text-done transition-transform active:scale-95 disabled:opacity-40"
+                className="grid size-16 place-items-center rounded-2xl border border-done/50 bg-done/15 text-done transition-colors disabled:opacity-40"
               >
                 <Plus className="size-7" />
               </button>
@@ -124,7 +123,7 @@ export function TaskDetailModal({ task, onClose, adminActions }: { task: Task; o
 
         {task.checklist.length > 0 && (
           <section>
-            <p className="hud-label mb-2">Pasos</p>
+            <p className="eyebrow mb-2">Pasos</p>
             <ul className="flex flex-col gap-1.5">
               {task.checklist.map((c) => (
                 <li key={c.id}>
@@ -134,7 +133,7 @@ export function TaskDetailModal({ task, onClose, adminActions }: { task: Task; o
                     aria-checked={c.done}
                     disabled={task.status === "completada" || busy !== null}
                     onClick={() => void update(`chk-${c.id}`, { checklistToggle: { id: c.id, done: !c.done } })}
-                    className={cn("flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 text-left transition-colors", c.done ? "border-done/40 bg-done/10" : "border-line bg-night/50 hover:border-glow/50")}
+                    className={cn("flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 text-left transition-colors", c.done ? "border-done/40 bg-done/10" : "border-line bg-night hover:border-line-strong")}
                   >
                     {c.done ? <SquareCheck className="size-6 shrink-0 text-done" aria-hidden /> : <Square className="size-6 shrink-0 text-muted" aria-hidden />}
                     <span className={cn("text-[15px]", c.done ? "text-ink-soft line-through decoration-done/60" : "text-ink")}>{c.text}</span>
@@ -147,7 +146,7 @@ export function TaskDetailModal({ task, onClose, adminActions }: { task: Task; o
 
         {task.description && (
           <section>
-            <p className="hud-label mb-1">Indicaciones</p>
+            <p className="eyebrow mb-1">Indicaciones</p>
             <p className="whitespace-pre-wrap text-[15px] text-ink">{task.description}</p>
           </section>
         )}
@@ -156,13 +155,13 @@ export function TaskDetailModal({ task, onClose, adminActions }: { task: Task; o
           <section className="flex flex-col gap-3">
             {drawings.length > 0 && (
               <div>
-                <p className="hud-label mb-2">Planos</p>
+                <p className="eyebrow mb-2">Planos</p>
                 <AttachmentGallery items={drawings} />
               </div>
             )}
             {photos.length > 0 && (
               <div>
-                <p className="hud-label mb-2">Fotos</p>
+                <p className="eyebrow mb-2">Fotos</p>
                 <AttachmentGallery items={photos} />
               </div>
             )}
@@ -181,11 +180,11 @@ export function TaskDetailModal({ task, onClose, adminActions }: { task: Task; o
         />
 
         <section>
-          <p className="hud-label mb-2">Notas</p>
+          <p className="eyebrow mb-2">Notas</p>
           {task.notes.length > 0 && (
             <ul className="mb-3 flex flex-col gap-2">
               {task.notes.map((n) => (
-                <li key={n.id} className="rounded-xl border border-line bg-night/50 p-3 text-sm">
+                <li key={n.id} className="rounded-xl border border-line bg-night p-3 text-sm">
                   <p className="text-ink">{n.text}</p>
                   <p className="mt-1 text-xs text-faint">
                     {n.authorName} · {timeAgo(n.at)}
@@ -259,7 +258,7 @@ function BlockSheet({ onClose, onConfirm }: { onClose: () => void; onConfirm: (r
             type="button"
             aria-pressed={reason === r}
             onClick={() => setReason(r)}
-            className={cn("min-h-12 rounded-xl border px-3 text-left font-semibold transition-colors", reason === r ? "border-blocked bg-blocked/15 text-ink" : "border-line bg-night/50 text-ink-soft hover:border-glow/50")}
+            className={cn("min-h-12 rounded-xl border px-3 text-left font-semibold transition-colors", reason === r ? "border-blocked bg-blocked/15 text-ink" : "border-line bg-night text-ink-soft hover:border-line-strong")}
           >
             {r}
           </button>
@@ -289,7 +288,7 @@ function FinishSheet({ task, onClose, onConfirm }: { task: Task; onClose: () => 
         <NumberInput value={hours} onChange={setHours} suffix="horas" max={2000} />
         <div className="flex flex-wrap gap-2">
           {[0.5, 1, 2, 4, 8].map((h) => (
-            <button key={h} type="button" onClick={() => setHours(h)} className={cn("h-11 min-w-14 rounded-xl border px-3 font-semibold", hours === h ? "border-glow bg-navy-700/60 text-ink" : "border-line text-ink-soft")}>
+            <button key={h} type="button" onClick={() => setHours(h)} className={cn("h-11 min-w-14 rounded-xl border px-3 font-semibold", hours === h ? "border-accent bg-panel-2 text-ink" : "border-line text-ink-soft")}>
               {String(h).replace(".", ",")} h
             </button>
           ))}

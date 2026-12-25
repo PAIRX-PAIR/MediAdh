@@ -14,26 +14,26 @@
  * PerformanceMonitor, env map baked once from Lightformers (no CDN presets).
  */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Grid, Lightformer, PerformanceMonitor, RoundedBox } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer, PerformanceMonitor, RoundedBox } from "@react-three/drei";
 import type { MotionValue } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
-const NAVY = "#030812";
-const GLOW = "#5ec8ff";
+const FONDO = "#111214";
+const AZUL = "#3f78b5";
 
 /* ───────────────────────── Materials (shared) ───────────────────────── */
 
 function useMaterials() {
   return useMemo(
     () => ({
-      body: new THREE.MeshStandardMaterial({ color: "#16284a", metalness: 0.55, roughness: 0.42 }),
-      bodyDark: new THREE.MeshStandardMaterial({ color: "#0c1830", metalness: 0.5, roughness: 0.5 }),
-      steel: new THREE.MeshStandardMaterial({ color: "#c9d3e3", metalness: 1, roughness: 0.22 }),
-      steelDark: new THREE.MeshStandardMaterial({ color: "#7d8aa3", metalness: 1, roughness: 0.35 }),
-      aluminum: new THREE.MeshStandardMaterial({ color: "#aeb9cc", metalness: 0.9, roughness: 0.3 }),
-      glow: new THREE.MeshBasicMaterial({ color: GLOW, toneMapped: false }),
-      glowSoft: new THREE.MeshBasicMaterial({ color: "#2a6fd0", toneMapped: false, transparent: true, opacity: 0.65 }),
+      body: new THREE.MeshStandardMaterial({ color: "#66727d", metalness: 0.25, roughness: 0.5 }),
+      bodyDark: new THREE.MeshStandardMaterial({ color: "#363c43", metalness: 0.35, roughness: 0.55 }),
+      steel: new THREE.MeshStandardMaterial({ color: "#d4d6d8", metalness: 1, roughness: 0.22 }),
+      steelDark: new THREE.MeshStandardMaterial({ color: "#8b8f94", metalness: 1, roughness: 0.35 }),
+      aluminum: new THREE.MeshStandardMaterial({ color: "#b9bcc0", metalness: 0.9, roughness: 0.3 }),
+      accent: new THREE.MeshStandardMaterial({ color: AZUL, metalness: 0.2, roughness: 0.45 }),
+      glowSoft: new THREE.MeshStandardMaterial({ color: "#8b8f94", metalness: 0.6, roughness: 0.4 }),
       brass: new THREE.MeshStandardMaterial({ color: "#c79a4b", metalness: 1, roughness: 0.3 }),
       insert: new THREE.MeshStandardMaterial({ color: "#d4af37", metalness: 0.8, roughness: 0.25 }),
     }),
@@ -44,7 +44,7 @@ type Mats = ReturnType<typeof useMaterials>;
 
 /* ───────────────────────── Lathe ───────────────────────── */
 
-const CHIP_COLORS = ["#d8b46c", "#b9803f", "#7a5fb0", "#4a7fd6", "#9aa7bd"].map((c) => new THREE.Color(c));
+const CHIP_COLORS = ["#d8b46c", "#b9803f", "#a8adb3", "#8f7a58", "#c4c8cc"].map((c) => new THREE.Color(c));
 const CHIPS = 46;
 
 function Lathe({ m, quality }: { m: Mats; quality: number }) {
@@ -141,7 +141,7 @@ function Lathe({ m, quality }: { m: Mats; quality: number }) {
       </mesh>
       {/* Headstock */}
       <RoundedBox args={[1.1, 0.95, 0.95]} radius={0.06} position={[-1.65, 1.38, 0]} material={m.body} />
-      <mesh position={[-1.65, 1.86, 0.48]} material={m.glow}>
+      <mesh position={[-1.65, 1.86, 0.48]} material={m.accent}>
         <boxGeometry args={[0.9, 0.02, 0.01]} />
       </mesh>
       {/* Spindle: chuck + jaws + workpiece rotate together around X */}
@@ -182,7 +182,7 @@ function Lathe({ m, quality }: { m: Mats; quality: number }) {
         <mesh position={[0, 1.31, 0.2]} rotation={[0, 0, 0]} material={m.insert}>
           <boxGeometry args={[0.05, 0.03, 0.12]} />
         </mesh>
-        <mesh position={[0, 1.07, 0.48]} material={m.glow}>
+        <mesh position={[0, 1.07, 0.48]} material={m.accent}>
           <boxGeometry args={[0.5, 0.012, 0.01]} />
         </mesh>
       </group>
@@ -249,7 +249,7 @@ function Gears({ m }: { m: Mats }) {
     <group position={[8, 1.55, 0]}>
       <RoundedBox args={[4.2, 0.3, 1.2]} radius={0.05} position={[0.6, -1.4, 0]} material={m.bodyDark} />
       <mesh ref={a} geometry={big.geo} material={m.steel} />
-      <mesh position={[0, 0, 0.17]} material={m.glow}>
+      <mesh position={[0, 0, 0.17]} material={m.accent}>
         <torusGeometry args={[0.16, 0.012, 8, 48]} />
       </mesh>
       <mesh ref={b} geometry={small.geo} material={m.brass} position={[centerAB, 0, 0]} />
@@ -290,7 +290,7 @@ function Cnc({ m }: { m: Mats }) {
     for (let i = 0; i < pts.length - 1; i++) path.add(new THREE.LineCurve3(pts[i]!, pts[i + 1]!));
     const samples = path.getSpacedPoints(400);
     const geo = new THREE.BufferGeometry().setFromPoints(samples);
-    const lineObj = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: GLOW, toneMapped: false }));
+    const lineObj = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: "#ffd9a8", toneMapped: false }));
     return { curve: path, line: lineObj, total: samples.length };
   }, []);
   const tmp = useMemo(() => new THREE.Vector3(), []);
@@ -313,7 +313,7 @@ function Cnc({ m }: { m: Mats }) {
       <RoundedBox args={[2.6, 0.9, 1.8]} radius={0.06} position={[0, 0.45, 0]} material={m.bodyDark} />
       {/* Column */}
       <RoundedBox args={[0.9, 2.8, 0.7]} radius={0.06} position={[0, 2.05, -0.75]} material={m.body} />
-      <mesh position={[0.46, 2.05, -0.4]} material={m.glow}>
+      <mesh position={[0.46, 2.05, -0.4]} material={m.accent}>
         <boxGeometry args={[0.012, 2.4, 0.012]} />
       </mesh>
       {/* Table and aluminium block with the pocket being cut */}
@@ -334,7 +334,7 @@ function Cnc({ m }: { m: Mats }) {
           <mesh ref={tool} position={[0, 1.42, 0]} material={m.steel}>
             <cylinderGeometry args={[0.035, 0.035, 0.24, 12]} />
           </mesh>
-          <mesh position={[0, 1.3, 0]} material={m.glow}>
+          <mesh position={[0, 1.3, 0]} material={m.accent}>
             <sphereGeometry args={[0.025, 12, 12]} />
           </mesh>
         </group>
@@ -547,7 +547,7 @@ function StudioLights({ reduced }: { reduced: boolean }) {
             }}
           >
             <boxGeometry args={[3.2, 0.05, 0.16]} />
-            <meshBasicMaterial color="#dff3ff" transparent opacity={0.15} toneMapped={false} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.15} toneMapped={false} />
           </mesh>
           <spotLight
             ref={(el) => {
@@ -564,7 +564,7 @@ function StudioLights({ reduced }: { reduced: boolean }) {
             intensity={0}
             distance={9}
             decay={1.6}
-            color="#cfe6ff"
+            color="#fff6ea"
           />
         </group>
       ))}
@@ -606,7 +606,16 @@ const LOOK = new THREE.Vector3(0, 1.25, 0);
  * the boundaries. Critically damped, so it arrives and stops (no lag tail).
  */
 function CameraRig({ progress, reduced }: { progress: MotionValue<number>; reduced: boolean }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  // En el celular el texto va abajo: la máquina sube y se centra para no quedar detrás de las letras.
+  useEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+    const phone = size.width < 640;
+    camera.fov = phone ? 52 : 36;
+    if (phone) camera.setViewOffset(size.width, size.height, size.width * 0.24, size.height * 0.29, size.width, size.height);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  }, [camera, size]);
   const intro = useRef(0);
   // The canvas ignores pointer events (it must never block scrolling), so read the pointer from the window.
   const pointer = useRef({ x: 0, y: 0 });
@@ -677,10 +686,12 @@ export default function WorkshopScene({ progress, active, reduced, onLost }: { p
       }}
       style={{ position: "absolute", inset: 0, pointerEvents: "none", touchAction: "pan-y" }}
     >
-      <color attach="background" args={[NAVY]} />
-      <fog attach="fog" args={[NAVY, 11, 34]} />
+      <color attach="background" args={[FONDO]} />
+      <fog attach="fog" args={[FONDO, 11, 34]} />
       <PerformanceMonitor
-        onDecline={() => {
+        onDecline={({ fps }) => {
+          // Equipo muy lento: mejor el dibujo fijo que una página trabada.
+          if (fps < 18) return onLost();
           setDpr(1);
           setQuality(0.5);
         }}
@@ -689,13 +700,15 @@ export default function WorkshopScene({ progress, active, reduced, onLost }: { p
           setQuality(1);
         }}
       />
-      <hemisphereLight args={["#7fa6e6", "#030812", 0.35]} />
-      <directionalLight position={[6, 8, 6]} intensity={0.6} color="#b4cbf2" />
+      <hemisphereLight args={["#e9ecef", "#1a1b1e", 1.1]} />
+      <directionalLight position={[6, 8, 6]} intensity={1.6} color="#ffffff" />
       <Environment resolution={256} frames={1} environmentIntensity={0.9}>
-        <Lightformer form="rect" intensity={3} color="#dff3ff" scale={[18, 0.6, 1]} position={[0, 6, 2]} rotation-x={Math.PI / 2} />
-        <Lightformer form="rect" intensity={1.6} color="#5ec8ff" scale={[10, 0.4, 1]} position={[-6, 2, 4]} rotation-y={Math.PI / 2.4} />
-        <Lightformer form="rect" intensity={1.6} color="#7c9cff" scale={[10, 0.4, 1]} position={[6, 2, 4]} rotation-y={-Math.PI / 2.4} />
-        <Lightformer form="ring" intensity={2} color="#8fdcff" scale={3} position={[0, 3, -6]} />
+        <Lightformer form="rect" intensity={3} color="#ffffff" scale={[18, 0.6, 1]} position={[0, 6, 2]} rotation-x={Math.PI / 2} />
+        <Lightformer form="rect" intensity={2} color="#f3f5f7" scale={[10, 0.4, 1]} position={[-6, 2, 4]} rotation-y={Math.PI / 2.4} />
+        <Lightformer form="rect" intensity={2} color="#f3f5f7" scale={[10, 0.4, 1]} position={[6, 2, 4]} rotation-y={-Math.PI / 2.4} />
+        {/* Luz de frente: sin ella el acero de los engranajes se ve negro. */}
+        <Lightformer form="rect" intensity={0.9} color="#f3f5f7" scale={[24, 10, 1]} position={[0, 3, 12]} rotation-y={Math.PI} />
+        <Lightformer form="ring" intensity={2} color="#ffffff" scale={3} position={[0, 3, -6]} />
       </Environment>
       <StudioLights reduced={reduced} />
       <CameraRig progress={progress} reduced={reduced} />
@@ -705,24 +718,11 @@ export default function WorkshopScene({ progress, active, reduced, onLost }: { p
       <Cnc m={m} />
       <Welding m={m} quality={quality} />
 
-      {/* Showroom floor: dark gloss reflecting the light strips + HUD grid */}
+      {/* Showroom floor: dark gloss reflecting the light strips + floor joints */}
       <mesh rotation-x={-Math.PI / 2} position={[12, -0.001, 0]} receiveShadow>
         <planeGeometry args={[80, 40]} />
-        <meshStandardMaterial color="#040a17" metalness={0.75} roughness={0.3} />
+        <meshStandardMaterial color="#1b1d20" metalness={0.2} roughness={0.7} />
       </mesh>
-      <Grid
-        position={[12, 0.002, 0]}
-        args={[80, 40]}
-        cellSize={0.5}
-        cellThickness={0.6}
-        cellColor="#0f2a52"
-        sectionSize={2}
-        sectionThickness={1}
-        sectionColor="#1f5fae"
-        fadeDistance={34}
-        fadeStrength={1.4}
-        infiniteGrid={false}
-      />
       <ContactShadows position={[12, 0.003, 0]} scale={[34, 6]} resolution={512} frames={1} blur={2.4} opacity={0.55} far={3} color="#000000" />
     </Canvas>
   );

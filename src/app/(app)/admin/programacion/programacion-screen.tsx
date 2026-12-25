@@ -30,7 +30,7 @@ export function ProgramacionScreen() {
         <ul className="flex flex-col gap-2">
           {queues.map((o) => (
             <li key={o.machineId}>
-              <details className="group hud-panel p-0">
+              <details className="group card p-0">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-ink">{o.name}</span>

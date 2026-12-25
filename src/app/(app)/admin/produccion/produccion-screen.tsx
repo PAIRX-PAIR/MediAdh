@@ -26,7 +26,7 @@ export function ProduccionScreen() {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Link href="/admin/mapa">
-          <StatTile label="Mapa de tareas" value={prod.orders.filter((o) => ["recibida", "en_proceso", "garantia"].includes(o.status)).length} tone="glow" icon={<MapIcon />} hint="Órdenes abiertas: ver su mapa" />
+          <StatTile label="Mapa de tareas" value={prod.orders.filter((o) => ["recibida", "en_proceso", "garantia"].includes(o.status)).length} tone="accent" icon={<MapIcon />} hint="Órdenes abiertas: ver su mapa" />
         </Link>
         <Link href="/admin/tareas?estado=bloqueada">
           <StatTile label="Bloqueos" value={blocked} tone={blocked ? "blocked" : "neutral"} icon={<Wrench />} hint="Tareas detenidas" />

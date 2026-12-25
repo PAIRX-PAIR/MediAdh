@@ -35,13 +35,13 @@ export function CommitSimulator() {
   }, [hours, machineHours, date, time, prod]);
 
   return (
-    <section id="comprometer" className="hud-panel hud-corners flex scroll-mt-24 flex-col gap-4 p-5" aria-labelledby="sim-title">
+    <section id="comprometer" className="card flex scroll-mt-24 flex-col gap-4 p-5" aria-labelledby="sim-title">
       <div className="flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-xl border border-glow/40 bg-navy-800/70 text-glow" aria-hidden>
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-panel-2 text-ink-soft" aria-hidden>
           <Scale className="size-5" />
         </span>
         <div>
-          <h2 id="sim-title" className="font-display text-xl font-bold text-ink">
+          <h2 id="sim-title" className="text-lg font-semibold text-ink">
             Simular una fecha de entrega
           </h2>
           <p className="text-sm text-muted">Escribe las horas del trabajo nuevo y la fecha que pide el cliente. Es una simulación: no reserva capacidad.</p>
@@ -54,7 +54,7 @@ export function CommitSimulator() {
           </Field>
         ))}
       </div>
-      <details className="rounded-xl border border-line bg-night/40 p-3">
+      <details className="rounded-xl border border-line bg-night p-3">
         <summary className="cursor-pointer text-sm font-semibold text-ink-soft">En una máquina específica (opcional)</summary>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {prod.machines
@@ -66,7 +66,7 @@ export function CommitSimulator() {
             ))}
         </div>
       </details>
-      <div className="grid grid-cols-[1fr_8rem] gap-3">
+      <div className="grid grid-cols-[1fr_9.5rem] gap-3">
         <Field label="Fecha que pide el cliente">{(id) => <Input id={id} type="date" min={data.today} value={date} onChange={(e) => setDate(e.target.value)} />}</Field>
         <Field label="Hora">{(id) => <Input id={id} type="time" value={time} onChange={(e) => setTime(e.target.value)} />}</Field>
       </div>

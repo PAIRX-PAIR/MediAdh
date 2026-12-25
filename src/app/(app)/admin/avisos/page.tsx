@@ -19,8 +19,8 @@ export default function AnnouncementsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader eyebrow="Equipo" title="Avisos del taller" description="Aparecen en la cinta superior de todos. Los importantes abren una ventana con sonido y llegan al celular." />
-      <Panel corners>
+      <PageHeader eyebrow="Equipo" title="Avisos del taller" description="Se ven arriba en la app de todos. Los importantes abren una ventana con sonido y llegan al celular." />
+      <Panel>
         <form
           className="flex flex-col gap-4"
           onSubmit={async (e) => {
@@ -56,8 +56,8 @@ export default function AnnouncementsPage() {
       ) : (
         <ul className="flex flex-col gap-2">
           {data.announcements.map((a) => (
-            <li key={a.id} className={cn("hud-panel flex items-start gap-3 p-4", a.level === "importante" && "border-pending/50")}>
-              <Megaphone className={cn("mt-0.5 size-5 shrink-0", a.level === "importante" ? "text-pending" : "text-glow")} aria-hidden />
+            <li key={a.id} className={cn("card flex items-start gap-3 p-4", a.level === "importante" && "border-pending/50")}>
+              <Megaphone className={cn("mt-0.5 size-5 shrink-0", a.level === "importante" ? "text-pending" : "text-accent")} aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="text-ink">{a.text}</p>
                 <p className="mt-1 text-xs text-faint">

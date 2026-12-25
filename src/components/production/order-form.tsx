@@ -146,8 +146,8 @@ export function OrderFormModal({ order, onClose, onSaved }: { order?: OrderView 
         </div>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-0 lg:self-start">
-          <div className="rounded-xl border border-line bg-night/50 p-4">
-            <p className="mb-3 font-display font-semibold text-ink">Entrega</p>
+          <div className="rounded-xl border border-line bg-night p-4">
+            <p className="mb-3 font-semibold text-ink">Entrega</p>
             <div className="grid grid-cols-[1fr_7rem] gap-2">
               <Input
                 type="date"
@@ -162,13 +162,13 @@ export function OrderFormModal({ order, onClose, onSaved }: { order?: OrderView 
             <p className="mt-2 text-xs text-muted">Se avisa 24 h antes, el mismo día y si se vence.{order && data.me.scope !== "total" ? " La fecha la confirma gerencia desde la orden (ver «Fecha de entrega»)." : ""}</p>
             {answer && (
               <div className="mt-3">
-                <p className="hud-label mb-1.5">Programación</p>
+                <p className="eyebrow mb-1.5">Programación</p>
                 <CommitVerdict answer={answer} />
               </div>
             )}
           </div>
-          <div className="rounded-xl border border-line bg-night/50 p-4">
-            <p className="mb-3 font-display font-semibold text-ink">Dificultad</p>
+          <div className="rounded-xl border border-line bg-night p-4">
+            <p className="mb-3 font-semibold text-ink">Dificultad</p>
             <Segmented<"1" | "2" | "3">
               label="Dificultad"
               value={String(form.difficulty) as "1" | "2" | "3"}
@@ -181,13 +181,13 @@ export function OrderFormModal({ order, onClose, onSaved }: { order?: OrderView 
               className="[&>button]:flex-1 [&>button]:justify-center"
             />
             <label className="mt-3 flex items-start gap-3 rounded-lg border border-line p-2.5 text-sm text-ink-soft">
-              <input type="checkbox" checked={form.urgent ?? false} onChange={(e) => set("urgent", e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-glow)]" />
+              <input type="checkbox" checked={form.urgent ?? false} onChange={(e) => set("urgent", e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-accent)]" />
               <span>
                 <strong className="text-ink">Urgente</strong>: se baja la pieza montada y esta orden pasa primero en la cola.
               </span>
             </label>
           </div>
-          <div className="rounded-xl border border-line bg-night/50 p-4">
+          <div className="rounded-xl border border-line bg-night p-4">
             <Field label="Precio pactado (antes de IVA)" hint="Si viene de una cotización aprobada, ya está lleno.">
               {(id, d) => <MoneyInput id={id} ariaDescribedBy={d} value={form.price} onChange={(v) => set("price", v)} />}
             </Field>

@@ -1,19 +1,15 @@
 "use client";
 
+import { plural } from "@/lib/domain/plural";
 import { AlertOctagon, AlertTriangle, ArrowRight, Calculator, CalendarCheck2, ClipboardPlus, Info, Layers, PackageOpen, Receipt, Scale, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useSync } from "@/components/providers/sync-provider";
 import { ProcessGuide } from "@/components/production/process-guide";
 import { PageHeader, SectionTitle, StatTile } from "@/components/ui/kit";
-import { Chip, cn } from "@/components/ui/primitives";
+import { Chip, cn, linkButton } from "@/components/ui/primitives";
 import { useProduction } from "@/lib/client/use-production";
 import { CONTRACT_STATUS_LABEL, formatDate } from "@/lib/domain/labels";
 import { isLate } from "@/lib/domain/lifecycle";
-
-function greeting(now: Date) {
-  const h = Number(new Intl.DateTimeFormat("es-CO", { hour: "numeric", hourCycle: "h23", timeZone: "America/Bogota" }).format(now));
-  return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
-}
 
 export function CommandScreen() {
   const { data } = useSync();
@@ -25,61 +21,65 @@ export function CommandScreen() {
   const ready = prod.orders.filter((o) => o.status === "terminada");
   const blocked = data.tasks.filter((t) => t.status === "bloqueada");
   const pendingRequests = data.requests.filter((r) => r.status === "pendiente");
-  const firstName = data.me.displayName.split(" ")[0];
+  const summary = [
+    dueToday.length ? plural(dueToday.length, "entrega para hoy", "entregas para hoy") : "Sin entregas para hoy",
+    late.length ? plural(late.length, "vencida", "vencidas") : null,
+    blocked.length ? plural(blocked.length, "tarea detenida", "tareas detenidas") : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={formatDate(data.today, { weekday: "long", day: "numeric", month: "long" })}
-        title={`${greeting(new Date(data.serverTime))}, ${firstName}`}
-        description="Esto es lo que pide atención en el taller ahora mismo."
+        title={`Hoy, ${formatDate(data.today, { weekday: "long", day: "numeric", month: "long" })}`}
+        description={summary}
         actions={
           <>
-            <Link href="/admin/cotizador?nueva=1" className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 font-display text-sm font-semibold text-ink-soft hover:border-glow/60 hover:text-ink">
+            <Link href="/admin/cotizador?nueva=1" className={linkButton()}>
               <Calculator className="size-4" aria-hidden /> Cotizar
             </Link>
-            <Link href="/admin/programacion#comprometer" className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 font-display text-sm font-semibold text-ink-soft hover:border-glow/60 hover:text-ink">
+            <Link href="/admin/programacion#comprometer" className={linkButton()}>
               <Scale className="size-4" aria-hidden /> Programación
             </Link>
-            <Link href="/admin/ordenes?nueva=1" className="inline-flex h-11 items-center gap-2 rounded-xl border border-glow/40 bg-gradient-to-b from-navy-400 to-navy-600 px-4 font-display text-sm font-semibold text-white shadow-glow">
+            <Link href="/admin/ordenes?nueva=1" className={cn(linkButton("primary"), "max-sm:order-first")}>
               <ClipboardPlus className="size-4" aria-hidden /> Nueva OT
             </Link>
           </>
         }
       />
-
       <ProcessGuide />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 [&>a:hover>div]:border-line-strong md:grid-cols-3">
         <Link href="/admin/ordenes">
-          <StatTile label="En producción" value={open.length} tone="glow" icon={<Layers />} hint={`${prod.ranking.reduce((s, r) => s + r.remainingHours, 0).toFixed(0)} h pendientes`} />
+          <StatTile label="En producción" value={open.length} tone="accent" icon={<Layers />} hint={`${prod.ranking.reduce((s, r) => s + r.remainingHours, 0).toFixed(0)} h pendientes`} />
         </Link>
         <Link href="/admin/ordenes?vista=entregar">
-          <StatTile label="Entregas hoy" value={dueToday.length} tone={dueToday.length ? "pending" : "neutral"} icon={<CalendarCheck2 />} hint={`${ready.length} listas para entregar`} />
+          <StatTile label="Entregas hoy" value={dueToday.length} tone={dueToday.length ? "pending" : "neutral"} icon={<CalendarCheck2 />} hint={plural(ready.length, "lista para entregar", "listas para entregar")} />
         </Link>
         <Link href="/admin/ordenes?vista=vencidas">
           <StatTile label="Vencidas" value={late.length} tone={late.length ? "blocked" : "done"} icon={<AlertTriangle />} hint={late.length ? "Sin entregar a tiempo" : "Todo a tiempo"} />
         </Link>
         <Link href="/admin/ordenes?vista=facturar">
-          <StatTile label="Facturar" value={toInvoice.length} tone={toInvoice.length ? "blocked" : "neutral"} icon={<Receipt />} hint="Servicios cerrados" />
+          <StatTile label="Por facturar" value={toInvoice.length} tone={toInvoice.length ? "pending" : "neutral"} icon={<Receipt />} hint="Trabajos entregados" />
         </Link>
         <Link href="/admin/tareas?estado=bloqueada">
-          <StatTile label="Bloqueos" value={blocked.length} tone={blocked.length ? "blocked" : "neutral"} icon={<Wrench />} hint="Tareas detenidas" />
+          <StatTile label="Detenidas" value={blocked.length} tone={blocked.length ? "blocked" : "neutral"} icon={<Wrench />} hint="Tareas con bloqueo" />
         </Link>
         <Link href="/admin/solicitudes">
-          <StatTile label="Pedidos" value={pendingRequests.length} tone={pendingRequests.some((r) => r.urgent) ? "blocked" : pendingRequests.length ? "pending" : "neutral"} icon={<PackageOpen />} hint="Material por atender" />
+          <StatTile label="Material" value={pendingRequests.length} tone={pendingRequests.some((r) => r.urgent) ? "blocked" : pendingRequests.length ? "pending" : "neutral"} icon={<PackageOpen />} hint="Pedidos por atender" />
         </Link>
       </div>
 
       <div>
-        <section className="hud-panel flex flex-col gap-3 p-5" aria-labelledby="alertas-title">
-          <h2 id="alertas-title" className="font-display text-lg font-semibold text-ink">
+        <section className="card flex flex-col gap-3 p-5" aria-labelledby="alertas-title">
+          <h2 id="alertas-title" className=" text-lg font-semibold text-ink">
             Alertas
           </h2>
           {data.alerts.length === 0 ? (
             <p className="text-sm text-muted">Sin alertas. Todo en orden.</p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col divide-y divide-line">
               {data.alerts.map((a) => {
                 const Icon = a.level === "critical" ? AlertOctagon : a.level === "warning" ? AlertTriangle : Info;
                 return (
@@ -87,11 +87,10 @@ export function CommandScreen() {
                     <Link
                       href={a.link ?? "#"}
                       className={cn(
-                        "flex gap-3 rounded-xl border p-3 transition-colors hover:bg-white/5",
-                        a.level === "critical" ? "border-blocked/40" : a.level === "warning" ? "border-pending/40" : "border-line",
+                        "-mx-2 flex gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-hover",
                       )}
                     >
-                      <Icon className={cn("mt-0.5 size-5 shrink-0", a.level === "critical" ? "text-blocked" : a.level === "warning" ? "text-pending" : "text-glow")} aria-hidden />
+                      <Icon className={cn("mt-0.5 size-5 shrink-0", a.level === "critical" ? "text-blocked" : a.level === "warning" ? "text-pending" : "text-muted")} aria-hidden />
                       <span className="min-w-0">
                         <span className="block font-semibold text-ink">{a.title}</span>
                         <span className="block text-sm text-muted">{a.body}</span>
@@ -108,7 +107,7 @@ export function CommandScreen() {
       <section aria-labelledby="puestos-title">
         <SectionTitle
           action={
-            <Link href="/admin/equipo" className="inline-flex items-center gap-1 text-sm font-semibold text-glow hover:underline">
+            <Link href="/admin/equipo" className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
               Equipo <ArrowRight className="size-4" aria-hidden />
             </Link>
           }
@@ -120,13 +119,13 @@ export function CommandScreen() {
             const vacant = !p.holder;
             return (
               <li key={p.id} className="min-w-0">
-                <Link href={`/admin/equipo?puesto=${p.id}`} className="hud-panel flex flex-col gap-1 p-4 transition-colors hover:border-glow/50">
+                <Link href={`/admin/equipo?puesto=${p.id}`} className="card flex flex-col gap-1 p-4 transition-colors hover:border-line-strong">
                   <span className="flex items-center justify-between gap-2">
                     <span className="min-w-0 truncate font-semibold text-ink">{p.title}</span>
                     <Chip tone={vacant ? "vacant" : p.status === "por_vencer" ? "pending" : "done"}>{CONTRACT_STATUS_LABEL[p.status]}</Chip>
                   </span>
                   <span className="truncate text-sm text-muted">{p.holder?.name ?? "Sin titular"}</span>
-                  <span className="text-xs text-faint">{p.openTasks === 0 ? "Sin tareas abiertas" : `${p.openTasks} tareas abiertas`}</span>
+                  <span className="text-xs text-faint">{p.openTasks === 0 ? "Sin tareas abiertas" : plural(p.openTasks, "tarea abierta", "tareas abiertas")}</span>
                 </Link>
               </li>
             );

@@ -142,7 +142,7 @@ export function payrollPeopleFor(docs: Pick<Database, "users" | "positions" | "i
 
 /** Liquidation of one quincena (key "AAAA-MM-1|2"; default: the current one). */
 export async function payrollReport(principal: Principal, key: string | null) {
-  const quincena: Quincena | null = key ? quincenaByKey(key) : quincenaOf(principal.today);
+  const quincena: Quincena | null = key ? (/^20/.test(key) ? quincenaByKey(key) : null) : quincenaOf(principal.today);
   if (!quincena) throw badRequest("Quincena inválida (usa AAAA-MM-1 o AAAA-MM-2).");
   const docs = await getDb().read(["attendance", "settings", "users", "positions", "payAdjustments", "indirectPositions"]);
   const entries = docs.attendance.items

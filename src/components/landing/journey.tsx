@@ -26,7 +26,13 @@ function canRender3d(): boolean {
   if (typeof nav.deviceMemory === "number" && nav.deviceMemory < 2) return false;
   try {
     const c = document.createElement("canvas");
-    return Boolean(c.getContext("webgl2") ?? c.getContext("webgl"));
+    // Sin tarjeta gráfica el 3D lo dibuja el procesador y la página deja de responder (hasta el ingreso se quedaba pegado).
+    const gl = c.getContext("webgl2") ?? c.getContext("webgl");
+    if (!gl) return false;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
   } catch {
     return false;
   }
@@ -103,7 +109,7 @@ export function Journey({ children, poster }: { children: ReactNode; poster: Rea
             <SceneBoundary onError={() => setFailed(true)}>
               <WorkshopScene progress={scrollYProgress} active={inView} reduced={reduced} onLost={() => setFailed(true)} />
             </SceneBoundary>
-            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(3_8_18/0.85)_0%,rgb(3_8_18/0.35)_45%,transparent_70%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(0deg,var(--color-page)_48%,transparent_72%)] sm:bg-[linear-gradient(90deg,var(--color-page)_8%,rgb(17_18_20/0.7)_38%,transparent_64%)]" />
           </div>
         )}
       </motion.div>

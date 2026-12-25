@@ -97,18 +97,18 @@ export function QuotesScreen() {
             const t = quoteTotals(q);
             return (
               <li key={q.id}>
-                <button type="button" onClick={() => setParam({ c: q.id, nueva: null })} className="hud-panel flex w-full flex-col gap-2 p-4 text-left transition-colors hover:border-glow/50">
+                <button type="button" onClick={() => setParam({ c: q.id, nueva: null })} className="card flex w-full flex-col gap-2 p-4 text-left transition-colors hover:border-line-strong">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-sm font-semibold text-glow">{q.folio}</span>
+                    <span className="font-mono text-sm font-semibold text-ink">{q.folio}</span>
                     <QuoteStatusChip quote={q} today={data.today} />
                   </span>
-                  <span className="block truncate font-display text-[17px] font-semibold text-ink">{q.title}</span>
+                  <span className="block truncate text-[17px] font-semibold text-ink">{q.title}</span>
                   <span className="block truncate text-sm text-muted">
                     {q.clientName} · {q.quantity} {q.quantity === 1 ? "pieza" : "piezas"} · {t.totalHours} h
                   </span>
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="text-xs text-faint">{q.issuedAt ? `Enviada ${formatDate(q.issuedAt)}` : `Creada ${formatDate(q.createdAt)}`}</span>
-                    <span className="tabular font-display text-lg font-semibold text-ink">{formatCop(t.total)}</span>
+                    <span className="tabular text-lg font-semibold text-ink">{formatCop(t.total)}</span>
                   </span>
                 </button>
               </li>

@@ -61,8 +61,8 @@ export function Profile() {
       </div>
 
       <Panel>
-        <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold text-ink">
-          <KeyRound className="size-5 text-glow" aria-hidden /> Cambiar contraseña
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-ink">
+          <KeyRound className="size-5 text-muted" aria-hidden /> Cambiar contraseña
         </h2>
         <form onSubmit={changePassword} className="flex flex-col gap-4">
           <input type="text" name="username" autoComplete="username" value={data.me.username} readOnly hidden />
@@ -82,20 +82,20 @@ export function Profile() {
       </Panel>
 
       <Panel>
-        <h2 className="mb-1 font-display text-lg font-semibold text-ink">Tus datos</h2>
+        <h2 className="mb-1 text-lg font-semibold text-ink">Tus datos</h2>
         <p className="mb-3 text-sm text-muted">Tienes derecho a conocer todo lo que guardamos sobre ti (Ley 1581 de 2012).</p>
         <div className="flex flex-wrap gap-2">
-          <a href={api.me.exportUrl} download className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 font-display text-sm font-semibold text-ink-soft hover:border-glow/60 hover:text-ink">
+          <a href={api.me.exportUrl} download className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 text-sm font-semibold text-ink-soft hover:border-line-strong hover:text-ink">
             <Download className="size-4" aria-hidden /> Exportar mis datos
           </a>
-          <Link href="/legal/datos" className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 font-display text-sm font-semibold text-ink-soft hover:border-glow/60 hover:text-ink">
+          <Link href="/legal/datos" className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 text-sm font-semibold text-ink-soft hover:border-line-strong hover:text-ink">
             <FileText className="size-4" aria-hidden /> Política de datos
           </Link>
         </div>
       </Panel>
 
       <Panel>
-        <h2 className="mb-1 font-display text-lg font-semibold text-ink">Sesiones</h2>
+        <h2 className="mb-1 text-lg font-semibold text-ink">Sesiones</h2>
         <p className="mb-3 text-sm text-muted">Si perdiste un celular o alguien conoce tu contraseña, cierra la sesión en todos los dispositivos.</p>
         <div className="flex flex-wrap gap-2">
           <Button

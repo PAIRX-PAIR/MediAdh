@@ -22,11 +22,11 @@ export function OccupancyList({ items, compact = false }: { items: MachineOccupa
         const Icon = l.icon;
         const pct = Math.round(m.ratio * 100);
         return (
-          <li key={m.machineId} className={cn("rounded-xl border border-line bg-night/50 p-3", m.level === "inactiva" && "opacity-60")}>
-            <div className="flex items-center justify-between gap-2">
+          <li key={m.machineId} className={cn("rounded-xl border border-line bg-night p-3", m.level === "inactiva" && "opacity-60")}>
+            <div className="flex items-start justify-between gap-2">
               <span className="min-w-0">
                 <span className="block truncate font-semibold text-ink">{m.name}</span>
-                <span className="block text-xs text-muted">{PROCESS_LABEL[m.process]}</span>
+                {PROCESS_LABEL[m.process] !== m.name && <span className="block text-[13px] text-muted">{PROCESS_LABEL[m.process]}</span>}
               </span>
               <span className={cn("flex shrink-0 items-center gap-1.5 text-xs font-semibold", l.text)}>
                 <Icon className="size-4" aria-hidden /> {l.label}

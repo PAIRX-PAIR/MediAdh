@@ -14,7 +14,7 @@ export function MachineQueueList({ machineId }: { machineId: string }) {
     <ol className="flex flex-col gap-1">
       {jobs.map((j, i) => (
         <li key={j.workItemId}>
-          <Link href={`/admin/ordenes?o=${j.orderId}`} className="grid grid-cols-[1.25rem_auto_1fr_auto] items-center gap-2 rounded-lg px-1.5 py-1 text-sm hover:bg-white/5">
+          <Link href={`/admin/ordenes?o=${j.orderId}`} className="grid grid-cols-[1.25rem_auto_1fr_auto] items-center gap-2 rounded-lg px-1.5 py-1 text-sm hover:bg-hover">
             <span className="tabular text-xs text-faint">{i + 1}</span>
             <span className="font-mono font-semibold text-ink">{j.folio}</span>
             <span className="truncate text-muted">{prod.orders.find((o) => o.id === j.orderId)?.title}</span>

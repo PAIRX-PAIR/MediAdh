@@ -19,13 +19,13 @@ export function PushCard({ compact = false }: { compact?: boolean }) {
   if (state === "not-configured" && !data.me.isAdmin) return null;
 
   return (
-    <section className={cn("hud-panel flex flex-col gap-3 p-4", state === "default" && "border-glow/40")} aria-labelledby="push-title">
+    <section className={cn("card flex flex-col gap-3 p-4", state === "default" && "border-accent/40")} aria-labelledby="push-title">
       <div className="flex items-start gap-3">
-        <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl border", state === "subscribed" ? "border-done/40 text-done" : "border-glow/40 text-glow")} aria-hidden>
+        <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl border", state === "subscribed" ? "border-done/40 text-done" : "border-accent/40 text-accent")} aria-hidden>
           {state === "denied" ? <BellOff className="size-5" /> : <BellRing className="size-5" />}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id="push-title" className="font-display font-semibold text-ink">
+          <h2 id="push-title" className=" font-semibold text-ink">
             {state === "subscribed" ? "Avisos activos en este celular" : "Avisos de trabajo en el celular"}
           </h2>
           <p className="text-sm text-muted">
@@ -39,10 +39,10 @@ export function PushCard({ compact = false }: { compact?: boolean }) {
           {state === "ios-needs-install" && (
             <ol className="mt-2 flex flex-col gap-1.5 text-sm text-ink-soft">
               <li className="flex items-center gap-2">
-                <Share className="size-4 text-glow" aria-hidden /> 1. Toca Compartir en Safari.
+                <Share className="size-4 text-muted" aria-hidden /> 1. Toca Compartir en Safari.
               </li>
               <li className="flex items-center gap-2">
-                <SquarePlus className="size-4 text-glow" aria-hidden /> 2. Elige «Agregar a pantalla de inicio».
+                <SquarePlus className="size-4 text-muted" aria-hidden /> 2. Elige «Agregar a pantalla de inicio».
               </li>
               <li>3. Abre la app desde el ícono y vuelve a esta tarjeta.</li>
             </ol>

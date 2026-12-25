@@ -142,9 +142,9 @@ export function ShiftCheckin({ open: openProp, onClose }: { open?: boolean; onCl
           {data.tasks.map((t) => {
             const a = answerOf(t);
             return (
-              <article key={t.id} className="rounded-xl border border-line bg-night/50 p-3">
+              <article key={t.id} className="rounded-xl border border-line bg-night p-3">
                 <p className="font-semibold text-ink">
-                  <span className="font-mono text-glow">{t.folio}</span> · {t.title}
+                  <span className="font-mono text-ink">{t.folio}</span> · {t.title}
                 </p>
                 {t.piece && <p className="text-xs text-muted">{t.piece}</p>}
                 <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label={`Estado de ${t.title}`}>
@@ -157,7 +157,7 @@ export function ShiftCheckin({ open: openProp, onClose }: { open?: boolean; onCl
                       onClick={() => set(t, { status: o.value })}
                       className={cn(
                         "h-10 rounded-lg border px-3 text-sm font-semibold",
-                        a.status === o.value ? "border-glow bg-navy-700/60 text-ink" : "border-line text-muted",
+                        a.status === o.value ? "border-accent bg-panel-2 text-ink" : "border-line text-muted",
                       )}
                     >
                       {o.label}

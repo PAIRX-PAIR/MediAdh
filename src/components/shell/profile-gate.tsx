@@ -19,19 +19,19 @@ export function ProfileGate() {
   const step = data.me.needsConsent ? "consent" : "password";
 
   return (
-    <div className="hud-grid-bg flex min-h-dvh items-center justify-center px-4 py-10">
+    <div className="flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center gap-3">
           <BrandMark className="size-11" />
           <div>
-            <p className="font-display text-lg font-bold">{data.settings.workshopName}</p>
+            <p className=" text-lg font-semibold">{data.settings.workshopName}</p>
             <p className="text-sm text-muted">Hola, {data.me.displayName}. Antes de empezar:</p>
           </div>
         </div>
-        <ol className="mb-4 flex gap-2 text-xs font-semibold uppercase tracking-wider" aria-label="Pasos">
-          <li className={step === "consent" ? "text-glow" : "text-done"}>1 · Datos personales</li>
+        <ol className="mb-4 flex gap-2 text-xs font-semibold" aria-label="Pasos">
+          <li className={step === "consent" ? "text-accent" : "text-done"}>1 · Datos personales</li>
           <li className="text-faint">/</li>
-          <li className={step === "password" ? "text-glow" : "text-faint"}>2 · Tu contraseña</li>
+          <li className={step === "password" ? "text-accent" : "text-faint"}>2 · Tu contraseña</li>
         </ol>
         {step === "consent" ? <ConsentStep onDone={refresh} /> : <PasswordStep onDone={refresh} />}
         <div className="mt-6">
@@ -49,20 +49,20 @@ function ConsentStep({ onDone }: { onDone: () => Promise<void> }) {
   const [error, setError] = useState<string | null>(null);
   const company = data.settings.legal.companyName || data.settings.workshopName;
   return (
-    <Panel corners>
-      <div className="flex items-center gap-2 text-glow">
+    <Panel>
+      <div className="flex items-center gap-2 text-accent">
         <ShieldCheck className="size-5" />
-        <h1 className="font-display text-xl font-semibold text-ink">Autorización de datos</h1>
+        <h1 className=" text-xl font-semibold text-ink">Autorización de datos</h1>
       </div>
       <p className="mt-3 text-sm text-ink-soft">
         {company} usará tu nombre, usuario, teléfono, tu puesto y lo que registres en la aplicación (tareas, solicitudes y cierres) solo para
         organizar el trabajo del taller. Puedes conocer, actualizar o pedir la eliminación de tus datos cuando quieras.
       </p>
-      <Link href="/legal/datos" target="_blank" className="mt-2 inline-block text-sm font-semibold text-glow underline-offset-4 hover:underline">
+      <Link href="/legal/datos" target="_blank" className="mt-2 inline-block text-sm font-semibold text-accent underline-offset-4 hover:underline">
         Leer la política de tratamiento de datos completa
       </Link>
-      <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-night/60 p-3">
-        <input type="checkbox" className="mt-1 size-5 accent-[var(--color-glow)]" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+      <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-night p-3">
+        <input type="checkbox" className="mt-1 size-5 accent-[var(--color-accent)]" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
         <span className="text-sm text-ink">
           Autorizo de forma previa, expresa e informada el tratamiento de mis datos personales conforme a la Ley 1581 de 2012 y la política de
           tratamiento de datos.
@@ -103,10 +103,10 @@ function PasswordStep({ onDone }: { onDone: () => Promise<void> }) {
   const mismatch = confirm.length > 0 && confirm !== next;
 
   return (
-    <Panel corners>
-      <div className="flex items-center gap-2 text-glow">
+    <Panel>
+      <div className="flex items-center gap-2 text-accent">
         <KeyRound className="size-5" />
-        <h1 className="font-display text-xl font-semibold text-ink">Crea tu contraseña</h1>
+        <h1 className=" text-xl font-semibold text-ink">Crea tu contraseña</h1>
       </div>
       <p className="mt-2 text-sm text-ink-soft">
         Tu cuenta tiene una contraseña temporal. Cámbiala por una que solo tú conozcas. Tip: una frase de 3 palabras es fácil de recordar y difícil de

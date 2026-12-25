@@ -37,8 +37,8 @@ export function DueCard({ order }: { order: OrderView }) {
     run(`decide-${decision}`, () => api.orders.decideDue(order.id, { decision, note }), decision === "aprobar" ? "Fecha aprobada" : "Decisión guardada");
 
   return (
-    <section aria-labelledby="fecha-title" className="mb-4 rounded-xl border border-line bg-night/50 p-4">
-      <p id="fecha-title" className="hud-label mb-2">Fecha de entrega</p>
+    <section aria-labelledby="fecha-title" className="mb-4 rounded-xl border border-line bg-night p-4">
+      <p id="fecha-title" className="eyebrow mb-2">Fecha de entrega</p>
       <p className="text-sm text-ink">
         {order.due ? (
           <>

@@ -44,7 +44,7 @@ export function DayClose() {
 
       {doneToday.length > 0 && (
         <Panel>
-          <p className="hud-label mb-2">Terminadas hoy ({doneToday.length})</p>
+          <p className="eyebrow mb-2">Terminadas hoy ({doneToday.length})</p>
           <ul className="flex flex-col gap-1.5">
             {doneToday.map((t) => (
               <li key={t.id} className="flex items-center gap-2 text-sm text-ink-soft">
@@ -70,7 +70,7 @@ export function DayClose() {
                     role="checkbox"
                     aria-checked={on}
                     onClick={() => toggle(t.id)}
-                    className={cn("flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 text-left transition-colors", on ? "border-done/50 bg-done/10" : "border-line bg-night/50")}
+                    className={cn("flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 text-left transition-colors", on ? "border-done/50 bg-done/10" : "border-line bg-night")}
                   >
                     {on ? <SquareCheck className="size-6 shrink-0 text-done" aria-hidden /> : <Square className="size-6 shrink-0 text-muted" aria-hidden />}
                     <span className="min-w-0 flex-1">

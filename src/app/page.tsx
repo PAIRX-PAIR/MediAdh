@@ -1,11 +1,13 @@
-import { ArrowRight, BellRing, Download, ClipboardCheck, Cog, FileText, Gauge, LogIn, QrCode, ShieldCheck, Smartphone, UserPlus } from "lucide-react";
+import { ArrowRight, Download, LogIn, QrCode, UserPlus } from "lucide-react";
+import clsx from "clsx";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccessDialog } from "@/components/access/access-dialog";
 import { HeroStage } from "@/components/landing/hero-stage";
 import { Journey } from "@/components/landing/journey";
-import { Reveal, StoryScroll } from "@/components/landing/story";
+import { StoryScroll } from "@/components/landing/story";
 import { BrandMark } from "@/components/shell/brand-mark";
+import { linkButton } from "@/components/ui/variants";
 import { DEFAULT_MACHINES } from "@/lib/domain/defaults";
 import { PROCESS_LABEL } from "@/lib/domain/labels";
 import { resolvePrincipal } from "@/lib/server/auth/principal";
@@ -19,50 +21,44 @@ const STEPS = [
   {
     id: "recibe",
     station: "Torno",
-    kicker: "01 · Ingreso",
+    kicker: "Ingreso",
     title: "Cada pieza entra con folio, fotos y estado",
     body: "Al llegar el trabajo se registra el cliente, la cantidad, cómo llegó y las fotos o planos. Nace la orden de trabajo con su número consecutivo.",
-    icon: FileText,
   },
   {
     id: "cotiza",
     station: "Engranajes",
-    kicker: "02 · Cotización",
+    kicker: "Cotización",
     title: "Cotiza con materiales, horas y dificultad",
     body: "Torno, fresadora, cepillo, CNC, prensa, soldadura y banco con su tarifa. La utilidad la pones tú, más IVA. Si el cliente aprueba, se vuelve orden de trabajo.",
-    icon: ClipboardCheck,
   },
   {
     id: "programa",
     station: "CNC¹ Leadwell",
-    kicker: "03 · Programación",
+    kicker: "Programación",
     title: "La cola de cada máquina, a la vista",
     body: "Ocupación en verde, ámbar o rojo, fecha libre más cercana y una recomendación explicada de qué trabajo sigue. Antes de prometer, pregunta: ¿me puedo comprometer?",
-    icon: Gauge,
   },
   {
     id: "produce",
     station: "Soldadura",
-    kicker: "04 · Producción",
+    kicker: "Producción",
     title: "Cada operario, su trabajo en el celular",
     body: "Cada operario autoriza su celular una sola vez con un código QR, sin usuario ni contraseña, y ve su cola en orden: qué sigue, cuántas horas y cuándo se entrega. Las tareas llegan al puesto, no a la persona.",
-    icon: Smartphone,
   },
   {
     id: "entrega",
     station: "Planta",
-    kicker: "05 · Entrega",
+    kicker: "Entrega",
     title: "Recordatorios, garantías y aviso de facturar",
     body: "Avisos 24 horas antes, el mismo día y al vencer. Tres días después de entregar sin reclamos, el servicio se cierra solo y aparece FACTURAR.",
-    icon: BellRing,
   },
   {
     id: "mide",
     station: "Vista general",
-    kicker: "06 · Gestión",
+    kicker: "Gestión",
     title: "Mide la gestión de producción",
     body: "Cumplimiento, satisfacción, garantías, devoluciones y uso de cada máquina, mes a mes. Las máquinas nuevas suman desde el día en que se activan.",
-    icon: Cog,
   },
 ] as const;
 
@@ -74,122 +70,106 @@ export default async function Home() {
 
   return (
     <div className="relative">
-      <header className="safe-top fixed inset-x-0 top-0 z-30">
+      <header className="safe-top fixed inset-x-0 top-0 z-30 border-b border-line bg-page">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5" aria-label="Procesos productivos S.M.I., inicio">
-            <BrandMark className="size-9" />
-            <span className="font-display text-sm font-bold tracking-wide text-ink sm:text-base">S.M.I.</span>
+            <BrandMark className="size-8" />
+            <span className="text-[15px] font-semibold text-ink">
+              <span className="max-sm:hidden">Procesos productivos </span>S.M.I.
+            </span>
           </Link>
-          <nav className="ml-auto flex items-center gap-2" aria-label="Acceso">
-            {signedIn ? (
-              <Link href={home} className="inline-flex h-11 items-center gap-2 rounded-xl border border-glow/40 bg-navy-700/60 px-4 font-display text-sm font-semibold text-ink backdrop-blur hover:border-glow">
-                Mi panel <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            ) : (
-              <Link href="/?acceso=1" scroll={false} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong bg-abyss/60 px-4 font-display text-sm font-semibold text-ink backdrop-blur hover:border-glow/60">
-                <LogIn className="size-4" aria-hidden /> Entrar
-              </Link>
-            )}
+          <nav className="ml-auto" aria-label="Acceso">
+            <Link href={signedIn ? home : "/?acceso=1"} scroll={signedIn} className={linkButton("ghost")}>
+              {signedIn ? "Mi panel" : "Entrar"}
+            </Link>
           </nav>
         </div>
       </header>
 
       <main id="contenido">
-        {/* Hero: text and buttons are server HTML (fast first paint); the 3D stage loads after. */}
+        {/* Texto y botones llegan en el HTML; el torno en 3D se carga después. */}
         <Journey poster={<HeroStage />}>
-        <section className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden pb-16 pt-28 sm:justify-center sm:pb-24" aria-labelledby="hero-title">
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6">
-            <p className="hud-label mb-3 text-glow-soft">{company}</p>
-            <h1 id="hero-title" className="max-w-3xl text-balance font-display text-5xl font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl">
-              Procesos productivos <span className="text-glow text-glow">S.M.I.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-pretty text-lg text-ink-soft">
-              Del ingreso de la pieza a la factura: planea, asigna, verifica y entrega a tiempo. Cada operario ve su trabajo en el celular; el coordinador dirige el taller
-              desde un solo mando.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {signedIn ? (
-                <Link href={home} className="inline-flex h-14 items-center gap-2.5 rounded-xl border border-glow/50 bg-gradient-to-b from-navy-400 to-navy-600 px-6 font-display text-lg font-semibold text-white shadow-glow transition-shadow hover:shadow-glow-strong">
-                  Ir a mi panel <ArrowRight className="size-5" aria-hidden />
-                </Link>
-              ) : (
-                <>
-                  <Link href="/?acceso=1" scroll={false} className="inline-flex h-14 items-center gap-2.5 rounded-xl border border-glow/50 bg-gradient-to-b from-navy-400 to-navy-600 px-6 font-display text-lg font-semibold text-white shadow-glow transition-shadow hover:shadow-glow-strong">
-                    <LogIn className="size-5" aria-hidden /> Iniciar sesión
+          <section className="relative flex min-h-svh flex-col justify-end pb-16 pt-28 sm:justify-center sm:pb-24" aria-labelledby="hero-title">
+            <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+              <p className="eyebrow mb-3">{company}</p>
+              <h1 id="hero-title" className="max-w-xl text-balance text-[40px] font-medium leading-[1.06] tracking-[-0.02em] text-ink sm:text-6xl">
+                Cada pieza, medida del ingreso a la factura
+              </h1>
+              <p className="mt-5 max-w-md text-pretty text-lg text-ink-soft">
+                El coordinador planea, asigna y verifica desde un solo lugar. Cada operario ve su trabajo en el celular.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                {signedIn ? (
+                  <Link href={home} className={clsx(linkButton("primary"), "h-12 px-5")}>
+                    Ir a mi panel <ArrowRight className="size-4" aria-hidden />
                   </Link>
-                  <Link href="/operario" className="inline-flex h-14 items-center gap-2.5 rounded-xl border border-line-strong bg-abyss/60 px-6 font-display text-lg font-semibold text-ink backdrop-blur hover:border-glow/60">
-                    <QrCode className="size-5" aria-hidden /> Soy operario
-                  </Link>
-                  {info.registrationOpen && (
-                    <Link href="/?acceso=registro" scroll={false} className="inline-flex h-14 items-center gap-2.5 rounded-xl border border-line-strong bg-abyss/60 px-6 font-display text-lg font-semibold text-ink backdrop-blur hover:border-glow/60">
-                      <UserPlus className="size-5" aria-hidden /> Crear cuenta
+                ) : (
+                  <>
+                    <Link href="/?acceso=1" scroll={false} className={clsx(linkButton("primary"), "h-12 px-5")}>
+                      <LogIn className="size-4" aria-hidden /> Iniciar sesión
                     </Link>
-                  )}
-                </>
-              )}
+                    <Link href="/operario" className={clsx(linkButton(), "h-12 px-5")}>
+                      <QrCode className="size-4" aria-hidden /> Soy operario
+                    </Link>
+                    {info.registrationOpen && (
+                      <Link href="/?acceso=registro" scroll={false} className={clsx(linkButton(), "h-12 px-5")}>
+                        <UserPlus className="size-4" aria-hidden /> Crear cuenta
+                      </Link>
+                    )}
+                  </>
+                )}
+              </div>
+              <p className="mt-6 max-w-md text-sm text-muted">
+                <a href={APK_URL} className="inline-flex min-h-11 items-center gap-2 font-medium text-ink-soft underline-offset-4 hover:underline sm:min-h-0">
+                  <Download className="size-4" aria-hidden /> Descargar para Android
+                </a>
+                <span className="mt-1 block">En iPhone: ábrela en Safari, toca Compartir y «Agregar a pantalla de inicio».</span>
+                {info.demo && <span className="mt-1 block">Demo con datos de ejemplo.</span>}
+              </p>
             </div>
-            {info.demo && (
-              <p className="mt-4 text-sm text-vacant">Demostración con datos ficticios: entra como coordinador o mira el tablero de operarios.</p>
-            )}
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-soft">
-              <a href={APK_URL} className="inline-flex items-center gap-2 font-semibold text-glow underline-offset-4 hover:underline">
-                <Download className="size-4" aria-hidden /> Descargar para Android
-              </a>
-              <span className="text-muted">iPhone: ábrela en Safari → Compartir → «Agregar a pantalla de inicio».</span>
-            </div>
-          </div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-b from-transparent to-abyss" aria-hidden />
-        </section>
+          </section>
 
-        <StoryScroll
-          steps={STEPS.map(({ id, kicker, station, title, body }) => ({ id, kicker, station, title, body }))}
-          icons={STEPS.map((s) => {
-            const Icon = s.icon;
-            return <Icon key={s.id} className="size-6" aria-hidden />;
-          })}
-        />
+          <StoryScroll steps={STEPS.map(({ id, kicker, station, title, body }) => ({ id, kicker, station, title, body }))} />
         </Journey>
 
-        <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6" aria-labelledby="maquinas-title">
-          <Reveal>
-            <p className="hud-label mb-2">Planta</p>
-            <h2 id="maquinas-title" className="max-w-2xl text-balance font-display text-3xl font-bold text-ink sm:text-4xl">
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16 lg:py-24" aria-labelledby="maquinas-title">
+          <div>
+            <h2 id="maquinas-title" className="text-balance text-3xl font-medium leading-tight text-ink">
               Las máquinas del taller, con su capacidad real
             </h2>
-            <p className="mt-3 max-w-2xl text-ink-soft">
-              Una máquina en «próximamente» se ve, pero no recibe trabajo ni cuenta en los indicadores. El día que se activa, empieza a sumar capacidad propia y del taller.
+            <p className="mt-3 text-pretty text-ink-soft">
+              Una máquina en «próximamente» se ve, pero no recibe trabajo ni cuenta en los indicadores. El día que se activa, empieza a sumar capacidad.
             </p>
-          </Reveal>
-          <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {DEFAULT_MACHINES.map((m, i) => (
-              <Reveal as="li" key={m.id} delay={i * 0.04} className={`hud-panel p-4 ${m.state === "inactiva" ? "opacity-60" : ""}`}>
-                <p className="font-display text-lg font-semibold text-ink">{m.name}</p>
-                <p className="text-sm text-muted">{PROCESS_LABEL[m.process]}</p>
-                <p className={`mt-2 text-xs font-semibold uppercase tracking-wider ${m.state === "inactiva" ? "text-vacant" : "text-done"}`}>
-                  {m.state === "inactiva" ? "Próximamente" : "En servicio"}
-                </p>
-              </Reveal>
+          </div>
+          <ul className="mt-8 border-t border-line sm:grid sm:grid-cols-2 sm:gap-x-8 lg:mt-0">
+            {DEFAULT_MACHINES.map((m) => (
+              <li key={m.id} className="flex items-baseline justify-between gap-3 border-b border-line py-3">
+                <span className="min-w-0">
+                  <span className="font-medium text-ink">{m.name}</span>
+                  {PROCESS_LABEL[m.process] !== m.name && <span className="ml-2 text-sm text-muted">{PROCESS_LABEL[m.process]}</span>}
+                </span>
+                <span className={clsx("shrink-0 text-[13px]", m.state === "inactiva" ? "text-muted" : "text-done")}>{m.state === "inactiva" ? "Próximamente" : "En servicio"}</span>
+              </li>
             ))}
           </ul>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6" aria-labelledby="seguridad-title">
-          <Reveal className="hud-panel hud-corners flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-10">
-            <ShieldCheck className="size-12 shrink-0 text-glow" aria-hidden />
-            <div className="flex-1">
-              <h2 id="seguridad-title" className="font-display text-2xl font-bold text-ink">
+        <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:pb-24" aria-labelledby="seguridad-title">
+          <div className="card flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div className="max-w-2xl">
+              <h2 id="seguridad-title" className="text-xl font-medium text-ink">
                 Acceso solo para el equipo, datos protegidos
               </h2>
-              <p className="mt-2 text-ink-soft">
+              <p className="mt-2 text-pretty text-ink-soft">
                 Cada cuenta la aprueba el coordinador. Contraseñas cifradas, bloqueo ante intentos repetidos y tratamiento de datos conforme a la Ley 1581 de 2012.
               </p>
             </div>
             {!signedIn && (
-              <Link href="/?acceso=1" scroll={false} className="inline-flex h-12 items-center gap-2 rounded-xl border border-glow/50 bg-navy-700/60 px-5 font-display font-semibold text-ink hover:border-glow">
+              <Link href="/?acceso=1" scroll={false} className={linkButton()}>
                 Entrar <ArrowRight className="size-4" aria-hidden />
               </Link>
             )}
-          </Reveal>
+          </div>
         </section>
       </main>
 

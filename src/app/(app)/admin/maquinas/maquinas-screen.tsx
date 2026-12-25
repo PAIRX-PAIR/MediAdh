@@ -60,7 +60,7 @@ export function MaquinasScreen() {
               <button
                 type="button"
                 onClick={() => setEditing(m)}
-                className={cn("hud-panel flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:border-glow/50", m.state === "inactiva" && "opacity-60")}
+                className={cn("card flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:border-line-strong", m.state === "inactiva" && "opacity-60")}
               >
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-ink">{m.name}</span>
@@ -76,7 +76,7 @@ export function MaquinasScreen() {
         <p className="mt-2 text-xs text-muted">
           Horario del taller: {weeklyHours(data.production.calendar.schedule).toLocaleString("es-CO")} h por semana
           {data.production.calendar.skipHolidays ? ", sin festivos de Colombia" : ""}. Se cambia en{" "}
-          <Link href="/admin/ajustes#horario" className="font-semibold text-glow hover:underline">
+          <Link href="/admin/ajustes#horario" className="font-semibold text-accent hover:underline">
             Ajustes
           </Link>
           .
@@ -84,8 +84,8 @@ export function MaquinasScreen() {
       </section>
 
       <details className="group" aria-labelledby="carga-title">
-        <summary className="hud-panel flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
-          <h2 id="carga-title" className="font-display text-lg font-semibold text-ink">
+        <summary className="card flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
+          <h2 id="carga-title" className=" text-lg font-semibold text-ink">
             Carga diaria por máquina
           </h2>
           <ChevronDown className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden />
@@ -126,7 +126,7 @@ export function MaquinasScreen() {
                       type="button"
                       onClick={() => setEditing(machines.find((m) => m.id === o.machineId) ?? null)}
                       aria-label={`Configurar ${o.name}`}
-                      className="grid size-9 place-items-center rounded-lg border border-line text-muted hover:border-glow/60 hover:text-ink"
+                      className="grid size-9 place-items-center rounded-lg border border-line text-muted hover:border-line-strong hover:text-ink"
                     >
                       <Cog className="size-4" />
                     </button>

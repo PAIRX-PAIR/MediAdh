@@ -115,7 +115,7 @@ export function AdminTasks() {
                 {selected.orderId ? "Reasignar puesto" : "Editar"}
               </Button>
               {selected.orderId && (
-                <a href={`/admin/ordenes?o=${selected.orderId}`} className="inline-flex h-9 items-center rounded-xl border border-line-strong px-3 text-sm font-semibold text-ink-soft hover:border-glow/60">
+                <a href={`/admin/ordenes?o=${selected.orderId}`} className="inline-flex h-9 items-center rounded-xl border border-line-strong px-3 text-sm font-semibold text-ink-soft hover:border-line-strong">
                   Ver la OT
                 </a>
               )}
@@ -249,7 +249,7 @@ function TaskForm({ task, onClose }: { task: Task | null; onClose: () => void })
               <p className="mb-2 text-sm font-medium text-ink-soft">Pasos (lista de chequeo)</p>
               <ul className="mb-2 flex flex-col gap-1">
                 {form.checklist.map((c, i) => (
-                  <li key={c.id ?? i} className="flex items-center gap-2 rounded-lg border border-line bg-night/50 px-3 py-2 text-sm text-ink">
+                  <li key={c.id ?? i} className="flex items-center gap-2 rounded-lg border border-line bg-night px-3 py-2 text-sm text-ink">
                     <span className="flex-1">{c.text}</span>
                     <button type="button" aria-label={`Quitar paso ${c.text}`} onClick={() => set("checklist", form.checklist.filter((_, j) => j !== i))} className="text-muted hover:text-blocked">
                       <X className="size-4" />

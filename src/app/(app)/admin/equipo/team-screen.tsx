@@ -1,5 +1,6 @@
 "use client";
 
+import { plural } from "@/lib/domain/plural";
 import { BadgeCheck, CalendarRange, Edit3, KeyRound, Lock, LockOpen, Plus, Power, ShieldCheck, Trash2, UserCheck, UserPlus, UserX, Wallet } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -18,7 +19,7 @@ import type { PositionView, UserView } from "@/lib/domain/views";
 
 type Tab = "puestos" | "solicitudes" | "cuentas";
 
-const CONTRACT_TONE = { vacante: "vacant", programado: "glow", vigente: "done", por_vencer: "pending", vencido: "blocked", terminado: "vacant" } as const;
+const CONTRACT_TONE = { vacante: "vacant", programado: "accent", vigente: "done", por_vencer: "pending", vencido: "blocked", terminado: "vacant" } as const;
 
 export function TeamScreen() {
   const { data } = useSync();
@@ -93,21 +94,21 @@ export function TeamScreen() {
           {data.positions.map((p) => {
             const c = p.contract;
             return (
-              <li key={p.id} className={cn("hud-panel flex flex-col gap-3 p-4", highlight === p.id && "ring-2 ring-glow")}>
+              <li key={p.id} className={cn("card flex flex-col gap-3 p-4", highlight === p.id && "ring-2 ring-accent")}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 font-display text-lg font-semibold text-ink">
+                    <p className="flex items-center gap-1.5 text-lg font-semibold text-ink">
                       {p.title}
-                      {p.grantsAdmin && <ShieldCheck className="size-4 text-glow" aria-label="Da permisos de administrador" />}
+                      {p.grantsAdmin && <ShieldCheck className="size-4 text-accent" aria-label="Da permisos de administrador" />}
                     </p>
                     <p className="text-xs text-muted">
-                      {p.area} · {p.openTasks} tareas abiertas
+                      {p.area} · {plural(p.openTasks, "tarea abierta", "tareas abiertas")}
                     </p>
                   </div>
                   <Chip tone={CONTRACT_TONE[p.status]}>{CONTRACT_STATUS_LABEL[p.status]}</Chip>
                 </div>
                 {c ? (
-                  <div className="rounded-xl border border-line bg-night/50 p-3 text-sm">
+                  <div className="rounded-xl border border-line bg-night p-3 text-sm">
                     <p className="font-semibold text-ink">{c.personName}</p>
                     <p className="text-muted">
                       {formatDate(c.startDate, { day: "numeric", month: "short", year: "numeric" })} → {c.endDate ? formatDate(c.endDate, { day: "numeric", month: "short", year: "numeric" }) : "indefinido"}
@@ -170,9 +171,9 @@ export function TeamScreen() {
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
             {pending.map((u) => (
-              <li key={u.id} className="hud-panel flex flex-col gap-3 p-4">
+              <li key={u.id} className="card flex flex-col gap-3 p-4">
                 <div>
-                  <p className="font-display text-lg font-semibold text-ink">{u.displayName}</p>
+                  <p className=" text-lg font-semibold text-ink">{u.displayName}</p>
                   <p className="text-sm text-muted">
                     @{u.username}
                     {u.phone ? ` · ${u.phone}` : ""} · {timeAgo(u.createdAt)}
@@ -181,7 +182,7 @@ export function TeamScreen() {
                 <p className="text-sm text-ink-soft">
                   Pide: <strong>{data.positions.find((p) => p.id === u.requestedPositionId)?.title ?? "sin puesto indicado"}</strong>
                 </p>
-                {u.registrationNote && <p className="rounded-lg bg-night/60 p-2.5 text-sm text-ink-soft">“{u.registrationNote}”</p>}
+                {u.registrationNote && <p className="rounded-lg bg-night p-2.5 text-sm text-ink-soft">“{u.registrationNote}”</p>}
                 <p className="text-xs text-faint">Autorizó el tratamiento de datos: {formatDateTime(u.consentAt)}</p>
                 <div className="flex gap-2">
                   <Button size="sm" variant="success" icon={<UserCheck className="size-4" />} onClick={() => setModal({ kind: "approve", user: u })}>
@@ -197,7 +198,7 @@ export function TeamScreen() {
         ))}
 
       {tab === "cuentas" && (
-        <div className="hud-panel overflow-x-auto p-0">
+        <div className="card overflow-x-auto p-0">
           <table className="w-full min-w-[48rem] text-sm">
             <thead className="text-left text-xs text-muted">
               <tr className="border-b border-line">
@@ -318,7 +319,7 @@ export function TeamScreen() {
 
 function IconAction({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid size-9 place-items-center rounded-lg border border-line text-muted hover:border-glow/60 hover:text-ink">
+    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid size-9 place-items-center rounded-lg border border-line text-muted hover:border-line-strong hover:text-ink">
       {children}
     </button>
   );
@@ -441,7 +442,7 @@ function ContractModal({ position, onClose }: { position: PositionView; onClose:
     >
       <div className="flex flex-col gap-4">
         {candidates.length === 0 ? (
-          <p className="rounded-xl border border-line bg-night/50 p-3 text-sm text-ink-soft">
+          <p className="rounded-xl border border-line bg-night p-3 text-sm text-ink-soft">
             No hay cuentas de operario libres. Crea la cuenta con «Crear cuenta» o aprueba una solicitud de acceso.
           </p>
         ) : (
@@ -551,8 +552,8 @@ function PositionModal({ position, onClose }: { position: PositionView | null; o
             </Select>
           )}
         </Field>
-        <label className="flex items-start gap-3 rounded-xl border border-line bg-night/50 p-3 text-sm text-ink-soft">
-          <input type="checkbox" checked={grantsAdmin} onChange={(e) => setGrantsAdmin(e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-glow)]" />
+        <label className="flex items-start gap-3 rounded-xl border border-line bg-night p-3 text-sm text-ink-soft">
+          <input type="checkbox" checked={grantsAdmin} onChange={(e) => setGrantsAdmin(e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-accent)]" />
           Quien ocupe este puesto es administrador (como el Coordinador de producción).
         </label>
       </div>

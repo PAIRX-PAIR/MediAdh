@@ -30,7 +30,7 @@ export function OrderChat({ orderId, messages }: { orderId: string; messages: Ch
           {messages.map((m) => {
             const mine = m.authorId === data.me.id;
             return (
-              <li key={m.id} className={cn("flex flex-col gap-0.5 rounded-xl border px-3.5 py-2.5", mine ? "ml-auto border-glow/40 bg-navy-700/50" : "border-line bg-night/50")}>
+              <li key={m.id} className={cn("flex flex-col gap-0.5 rounded-xl border px-3.5 py-2.5", mine ? "ml-auto border-accent/40 bg-panel-2" : "border-line bg-night")}>
                 <span className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted">
                   <strong className="text-ink-soft">{m.authorName}</strong>
                   <time dateTime={m.at}>{formatDateTime(m.at)}</time>

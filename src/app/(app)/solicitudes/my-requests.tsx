@@ -58,9 +58,9 @@ export function MyRequests() {
       ) : (
         <ul className="flex flex-col gap-2">
           {mine.map((r) => (
-            <li key={r.id} className={cn("hud-panel flex flex-col gap-2 p-4", highlight === r.id && "ring-2 ring-glow")}>
+            <li key={r.id} className={cn("card flex flex-col gap-2 p-4", highlight === r.id && "ring-2 ring-accent")}>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs font-semibold text-glow">{r.folio}</span>
+                <span className="font-mono text-xs font-semibold text-ink">{r.folio}</span>
                 <Chip tone={STATUS_TONE[r.status]} dot>
                   {REQUEST_STATUS_LABEL[r.status]}
                 </Chip>
@@ -71,12 +71,12 @@ export function MyRequests() {
                 )}
                 <span className="ml-auto text-xs text-faint">{timeAgo(r.createdAt)}</span>
               </div>
-              <p className="font-display text-lg font-semibold text-ink">
+              <p className=" text-lg font-semibold text-ink">
                 {REQUEST_TYPE_LABEL[r.type]}: {r.item}
               </p>
               {(r.quantity || r.note) && <p className="text-sm text-muted">{[r.quantity, r.note].filter(Boolean).join(" · ")}</p>}
               {r.response && (
-                <p className="flex items-start gap-2 rounded-lg border border-glow/30 bg-glow/5 p-2.5 text-sm text-glow-soft">
+                <p className="flex items-start gap-2 rounded-lg border border-accent/30 bg-accent/5 p-2.5 text-sm text-accent">
                   <Truck className="mt-0.5 size-4 shrink-0" aria-hidden /> {r.response}
                 </p>
               )}
@@ -148,7 +148,7 @@ function NewRequest({ taskId, onClose }: { taskId: string | null; onClose: () =>
                 type="button"
                 aria-pressed={type === t}
                 onClick={() => setType(t)}
-                className={cn("min-h-12 rounded-xl border px-3 font-semibold transition-colors", type === t ? "border-glow bg-navy-700/60 text-ink shadow-glow" : "border-line bg-night/50 text-ink-soft")}
+                className={cn("min-h-12 rounded-xl border px-3 font-semibold transition-colors", type === t ? "border-accent bg-panel-2 text-ink " : "border-line bg-night text-ink-soft")}
               >
                 {REQUEST_TYPE_LABEL[t]}
               </button>
@@ -162,7 +162,7 @@ function NewRequest({ taskId, onClose }: { taskId: string | null; onClose: () =>
           role="switch"
           aria-checked={urgent}
           onClick={() => setUrgent((u) => !u)}
-          className={cn("flex min-h-14 items-center justify-between gap-3 rounded-xl border px-4 text-left transition-colors", urgent ? "border-urgent bg-urgent/15" : "border-line bg-night/50")}
+          className={cn("flex min-h-14 items-center justify-between gap-3 rounded-xl border px-4 text-left transition-colors", urgent ? "border-urgent bg-urgent/15" : "border-line bg-night")}
         >
           <span className="flex items-center gap-2 font-semibold text-ink">
             <Flame className={cn("size-5", urgent ? "text-urgent" : "text-muted")} aria-hidden /> Es urgente (me tiene detenido)
