@@ -689,7 +689,9 @@ export default function WorkshopScene({ progress, active, reduced, onLost }: { p
       <color attach="background" args={[FONDO]} />
       <fog attach="fog" args={[FONDO, 11, 34]} />
       <PerformanceMonitor
-        onDecline={() => {
+        onDecline={({ fps }) => {
+          // Equipo muy lento: mejor el dibujo fijo que una página trabada.
+          if (fps < 18) return onLost();
           setDpr(1);
           setQuality(0.5);
         }}

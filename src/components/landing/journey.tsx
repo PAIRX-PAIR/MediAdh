@@ -26,7 +26,13 @@ function canRender3d(): boolean {
   if (typeof nav.deviceMemory === "number" && nav.deviceMemory < 2) return false;
   try {
     const c = document.createElement("canvas");
-    return Boolean(c.getContext("webgl2") ?? c.getContext("webgl"));
+    // Sin tarjeta gráfica el 3D lo dibuja el procesador y la página deja de responder (hasta el ingreso se quedaba pegado).
+    const gl = c.getContext("webgl2") ?? c.getContext("webgl");
+    if (!gl) return false;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
   } catch {
     return false;
   }
