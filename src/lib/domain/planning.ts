@@ -1,4 +1,6 @@
 import { shiftsOn, type WorkCalendar } from "./calendar";
+import { formatDate } from "./labels";
+import { plural } from "./plural";
 import type { Machine, Order, OrderStatus, Process, WorkItem } from "./schema";
 import { addDays, daysBetween, zonedInstant } from "./time";
 
@@ -450,7 +452,7 @@ export function prioritize(input: PriorityInput, ctx: PlanContext, schedule?: Sc
       if (o.status !== "garantia") reasons.push({ label: "Sin fecha de entrega", points: 0 });
     } else if (due <= ctx.now) {
       const late = Math.max(1, Math.round((ctx.now - due) / HOUR));
-      reasons.push({ label: late >= 24 ? `Vencida hace ${Math.round(late / 24)} día(s)` : `Vencida hace ${late} h`, points: 45 });
+      reasons.push({ label: late >= 24 ? `Vencida hace ${plural(Math.round(late / 24), "día", "días")}` : `Vencida hace ${late} h`, points: 45 });
       hoursUntilDue = 0;
       cr = 0;
     } else {
@@ -465,7 +467,7 @@ export function prioritize(input: PriorityInput, ctx: PlanContext, schedule?: Sc
     const end = ends.get(o.id) ?? null;
     const dueDate = o.due?.date ?? null;
     if (due !== null && due > ctx.now && end && dueDate && end > dueDate) {
-      reasons.push({ label: `Con la cola actual terminaría el ${end}, después de la entrega`, points: 15 });
+      reasons.push({ label: `Con la cola actual terminaría el ${formatDate(end)}, después de la entrega`, points: 15 });
     }
     if (o.urgent) reasons.push({ label: "Urgente: se baja la pieza montada en la máquina", points: 40 });
     if (o.difficulty === 3) reasons.push({ label: "Dificultad muy alta", points: 10 });
@@ -476,7 +478,7 @@ export function prioritize(input: PriorityInput, ctx: PlanContext, schedule?: Sc
     else if (tier === 2) reasons.push({ label: "Cliente frecuente", points: 5 });
 
     const waitDays = Math.max(0, Math.floor((ctx.now - Date.parse(o.intake.receivedAt)) / (24 * HOUR)));
-    if (waitDays > 0) reasons.push({ label: `Lleva ${waitDays} día(s) en el taller`, points: Math.min(10, waitDays) });
+    if (waitDays > 0) reasons.push({ label: `Lleva ${plural(waitDays, "día", "días")} en el taller`, points: Math.min(10, waitDays) });
 
     if (o.status === "garantia") reasons.push({ label: "Garantía: el cliente ya está esperando", points: 30 });
 
@@ -624,8 +626,8 @@ export function canCommit(orders: Order[], request: CommitRequest, ctx: PlanCont
       perMachine: perMachine(prioritized),
       explanation:
         late.length === 0
-          ? `Sí, pasándolo adelante de ${moved.map((m) => m.folio).join(", ") || "trabajos con más holgura"}; todo lo demás sigue a tiempo. Listo el ${finishPrioritized}.`
-          : `Solo si se mueve ${moved.map((m) => m.folio).join(", ")}; ojo: ${late.map((m) => m.folio).join(", ")} quedaría(n) tarde. Listo el ${finishPrioritized}.`,
+          ? `Sí, pasándolo adelante de ${moved.map((m) => m.folio).join(", ") || "trabajos con más holgura"}; todo lo demás sigue a tiempo. Listo el ${formatDate(finishPrioritized!)}.`
+          : `Solo si se mueve ${moved.map((m) => m.folio).join(", ")}; ojo: ${late.map((m) => m.folio).join(", ")} ${late.length === 1 ? "quedaría" : "quedarían"} tarde. Listo el ${formatDate(finishPrioritized!)}.`,
     };
   }
 

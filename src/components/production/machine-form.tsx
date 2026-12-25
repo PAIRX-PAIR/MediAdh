@@ -85,8 +85,8 @@ export function MachineFormModal({ machine, onClose }: { machine: Machine | null
     >
       <div className="flex flex-col gap-5">
         {machine && (
-          <section className="rounded-xl border border-line bg-night/50 p-4">
-            <p className="mb-2 font-display font-semibold text-ink">Estado</p>
+          <section className="rounded-xl border border-line bg-night p-4">
+            <p className="mb-2 font-semibold text-ink">Estado</p>
             {machine.state === "inactiva" && (
               <div className="flex flex-wrap items-end gap-2">
                 <Field label="Activar desde" hint="Desde ese día recibe trabajo y suma capacidad e indicadores.">

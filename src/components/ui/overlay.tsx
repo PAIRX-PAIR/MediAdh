@@ -60,21 +60,21 @@ export function Modal({
         if (dismissible && e.target === ref.current) onClose();
       }}
       className={cn(
-        "ios-sheet m-0 max-h-none max-w-none overflow-visible bg-transparent p-0 text-ink backdrop:bg-abyss/75 backdrop:backdrop-blur-sm",
+        "ios-sheet m-0 max-h-none max-w-none overflow-visible bg-transparent p-0 text-ink backdrop:bg-black/45",
         "fixed inset-x-0 bottom-0 top-auto w-full sm:inset-0 sm:m-auto sm:h-fit",
         { sm: "sm:max-w-md", md: "sm:max-w-lg", lg: "sm:max-w-2xl", xl: "sm:max-w-4xl" }[size],
       )}
     >
       {open && (
         <motion.div
-          initial={phone ? false : { y: 40, opacity: 0, scale: 0.98 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          transition={{ type: "spring", stiffness: 380, damping: 32 }}
-          className="hud-panel hud-corners safe-bottom flex max-h-[92dvh] flex-col rounded-b-none sm:rounded-b-[var(--radius-hud)]"
+          initial={phone ? false : { y: 8, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+          className="card safe-bottom shadow-panel flex max-h-[92dvh] flex-col rounded-b-none sm:rounded-b-[var(--radius-card)]"
         >
           <header className="flex items-start gap-3 border-b border-line px-5 pb-3 pt-5">
             <div className="min-w-0 flex-1">
-              <h2 id="modal-title" className="font-display text-xl font-semibold text-ink">
+              <h2 id="modal-title" className=" text-xl font-semibold text-ink">
                 {title}
               </h2>
               {description && <div className="mt-1 text-sm text-muted">{description}</div>}
@@ -84,7 +84,7 @@ export function Modal({
                 type="button"
                 onClick={onClose}
                 aria-label="Cerrar"
-                className="-mr-1 inline-flex size-10 items-center justify-center rounded-lg text-muted hover:bg-white/5 hover:text-ink"
+                className="-mr-1 inline-flex size-10 items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-ink"
               >
                 <X className="size-5" />
               </button>
@@ -135,10 +135,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               exit={{ y: -12, opacity: 0 }}
               role={t.kind === "error" ? "alert" : "status"}
               className={cn(
-                "pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-panel backdrop-blur",
-                t.kind === "success" && "border-done/40 bg-[#062417]/90 text-done",
-                t.kind === "error" && "border-blocked/50 bg-[#2a0b10]/90 text-[#ffb3b8]",
-                t.kind === "info" && "border-glow/40 bg-navy-900/90 text-glow-soft",
+                "pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-line-strong bg-panel px-4 py-3 text-sm font-medium text-ink shadow-panel [&>svg]:text-muted",
+                t.kind === "success" && "[&>svg]:text-done",
+                t.kind === "error" && "border-blocked/50 [&>svg]:text-blocked",
               )}
             >
               {t.kind === "success" ? <CheckCircle2 className="size-5 shrink-0" /> : t.kind === "error" ? <AlertTriangle className="size-5 shrink-0" /> : <Info className="size-5 shrink-0" />}

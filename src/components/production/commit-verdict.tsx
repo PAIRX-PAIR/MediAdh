@@ -17,7 +17,7 @@ export function CommitVerdict({ answer, compact = false }: { answer: CommitAnswe
   const Icon = s.icon;
   return (
     <div role="status" aria-live="polite" className={cn("rounded-xl border p-3.5", s.box)}>
-      <p className={cn("flex items-center gap-2 font-display text-lg font-bold", s.text)}>
+      <p className={cn("flex items-center gap-2 text-lg font-semibold", s.text)}>
         <Icon className="size-5 shrink-0" aria-hidden /> {s.label}
         {answer.feasibleDate && answer.verdict !== "si" && (
           <span className="text-sm font-semibold text-ink-soft">· posible el {formatDate(answer.feasibleDate, { weekday: "short", day: "numeric", month: "short" })}</span>

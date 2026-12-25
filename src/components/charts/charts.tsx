@@ -48,10 +48,10 @@ export function ChartFrame({
 }) {
   const [showTable, setShowTable] = useState(false);
   return (
-    <figure className={cn("hud-panel flex flex-col gap-3 p-4 sm:p-5", className)}>
+    <figure className={cn("card flex flex-col gap-3 p-4 sm:p-5", className)}>
       <figcaption className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-display text-base font-semibold text-ink">{title}</p>
+          <p className=" text-base font-semibold text-ink">{title}</p>
           {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
         </div>
         <div className="flex items-center gap-2">
@@ -61,7 +61,7 @@ export function ChartFrame({
               type="button"
               onClick={() => setShowTable((v) => !v)}
               aria-pressed={showTable}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-semibold text-ink-soft hover:border-glow/60 hover:text-ink"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-semibold text-ink-soft hover:border-line-strong hover:text-ink"
             >
               <Table2 className="size-4" aria-hidden /> {showTable ? "Ver gráfico" : "Ver tabla"}
             </button>
@@ -131,7 +131,7 @@ function Tooltip({ tip }: { tip: Tip | null }) {
   return (
     <div
       role="status"
-      className="pointer-events-none absolute z-10 min-w-28 -translate-x-1/2 -translate-y-full rounded-lg border border-line-strong bg-night/95 px-3 py-2 text-xs shadow-panel backdrop-blur"
+      className="pointer-events-none absolute z-10 min-w-28 -translate-x-1/2 -translate-y-full rounded-lg border border-line-strong bg-night px-3 py-2 text-xs shadow-panel"
       style={{ left: tip.x, top: tip.y - 8 }}
     >
       {tip.content}
@@ -210,7 +210,7 @@ export function ColumnChart({ data, height = 140, color = "var(--viz-1)", unit =
                 onPointerLeave={() => setTip(null)}
                 onFocus={show}
                 onBlur={() => setTip(null)}
-                className="outline-none [&:focus-visible>rect:first-child]:stroke-glow"
+                className="outline-none [&:focus-visible>rect:first-child]:stroke-accent"
               >
                 <rect x={pad.left + band * i} y={pad.top} width={band} height={innerH} fill="transparent" stroke="transparent" strokeWidth={1} />
                 {d.reference !== undefined && d.reference > 0 && <path d={barPath(x, y(d.reference), bw, y(0) - y(d.reference))} fill="var(--viz-track)" />}
@@ -300,7 +300,7 @@ export function LineChart({
           role="img"
           aria-label={ariaLabel}
           tabIndex={0}
-          className="outline-none focus-visible:ring-2 focus-visible:ring-glow/60 rounded"
+          className="outline-none focus-visible:ring-2 focus-visible:ring-accent/60 rounded"
           onPointerMove={(e) => onMove(e.clientX, e.currentTarget.getBoundingClientRect())}
           onPointerLeave={() => setHover(null)}
           onKeyDown={(e) => {

@@ -101,13 +101,13 @@ function AdminRequests() {
               const got = done ? nameOf(row.supply.obtainedBy) : null;
               const key = `ot-${row.supply.id}`;
               return (
-                <li key={key} className={cn("hud-panel flex flex-col gap-2 p-4", entry.urgent && !done && "border-urgent/60")}>
+                <li key={key} className={cn("card flex flex-col gap-2 p-4", entry.urgent && !done && "border-urgent/60")}>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-glow">{row.folio}</span>
+                    <span className="font-mono text-xs font-semibold text-ink">{row.folio}</span>
                     <Chip tone={done ? "done" : "pending"} dot>
                       {done ? "Conseguido" : "Pendiente"}
                     </Chip>
-                    <Chip tone="glow">
+                    <Chip tone="accent">
                       <ClipboardList className="size-3" aria-hidden /> Insumo de OT
                     </Chip>
                     {entry.urgent && !done && (
@@ -117,7 +117,7 @@ function AdminRequests() {
                     )}
                     <span className="ml-auto text-xs text-faint">{timeAgo(entry.at)}</span>
                   </div>
-                  <p className="font-display text-lg font-semibold text-ink">
+                  <p className=" text-lg font-semibold text-ink">
                     Insumo: {row.supply.name}
                     <span className="ml-2 font-sans text-sm font-normal text-ink-soft">{formatQuantity(row.supply.quantity, row.supply.unit)}</span>
                   </p>
@@ -140,7 +140,7 @@ function AdminRequests() {
                     )}
                     <Link
                       href={`/admin/ordenes?o=${row.orderId}`}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line-strong px-3 text-sm font-semibold text-ink-soft hover:border-glow/60"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line-strong px-3 text-sm font-semibold text-ink-soft hover:border-line-strong"
                     >
                       Ver OT <ArrowUpRight className="size-4" aria-hidden />
                     </Link>
@@ -152,9 +152,9 @@ function AdminRequests() {
             const position = data.positions.find((p) => p.id === r.positionId);
             const task = data.tasks.find((t) => t.id === r.taskId);
             return (
-              <li key={r.id} className={cn("hud-panel flex flex-col gap-2 p-4", r.urgent && r.status === "pendiente" && "border-urgent/60", highlight === r.id && "ring-2 ring-glow")}>
+              <li key={r.id} className={cn("card flex flex-col gap-2 p-4", r.urgent && r.status === "pendiente" && "border-urgent/60", highlight === r.id && "ring-2 ring-accent")}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-glow">{r.folio}</span>
+                  <span className="font-mono text-xs font-semibold text-ink">{r.folio}</span>
                   <Chip tone={r.status === "pendiente" ? "pending" : r.status === "en_camino" ? "progress" : r.status === "entregada" ? "done" : "vacant"} dot>
                     {REQUEST_STATUS_LABEL[r.status]}
                   </Chip>
@@ -165,7 +165,7 @@ function AdminRequests() {
                   )}
                   <span className="ml-auto text-xs text-faint">{timeAgo(r.createdAt)}</span>
                 </div>
-                <p className="font-display text-lg font-semibold text-ink">
+                <p className=" text-lg font-semibold text-ink">
                   {REQUEST_TYPE_LABEL[r.type]}: {r.item}
                 </p>
                 <p className="text-sm text-muted">
@@ -175,7 +175,7 @@ function AdminRequests() {
                   {task ? ` · para ${task.folio}` : ""}
                 </p>
                 {r.note && <p className="text-sm text-ink-soft">“{r.note}”</p>}
-                {r.response && <p className="text-sm text-glow-soft">Respuesta: {r.response}</p>}
+                {r.response && <p className="text-sm text-accent">Respuesta: {r.response}</p>}
                 {(r.status === "pendiente" || r.status === "en_camino") && (
                   <div className="flex flex-wrap gap-2 pt-1">
                     {r.status === "pendiente" && (

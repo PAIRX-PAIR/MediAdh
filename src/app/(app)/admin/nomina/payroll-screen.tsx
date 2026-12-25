@@ -1,11 +1,12 @@
 "use client";
 
+import { plural } from "@/lib/domain/plural";
 import { AlertTriangle, Briefcase, ChevronLeft, ChevronRight, Download, Plus, Printer, Save, Settings2, Trash2, Wallet } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { KeyValues, MoneyInput, NumberInput, PageHeader, StatTile, TimeInput } from "@/components/ui/kit";
 import { Modal, useConfirm } from "@/components/ui/overlay";
-import { Button, Chip, EmptyState, Field, IconButton, Input, Panel, Spinner } from "@/components/ui/primitives";
+import { cn, Button, Chip, EmptyState, Field, IconButton, Input, Panel, Spinner } from "@/components/ui/primitives";
 import { api, type PayrollReport } from "@/lib/client/api";
 import { useAction } from "@/lib/client/use-action";
 import { formatDate } from "@/lib/domain/labels";
@@ -109,7 +110,7 @@ export function PayrollScreen() {
             {money && (
               <a
                 href={api.exportUrl("nomina", report.quincena.key)}
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold text-ink-soft hover:border-glow/60 hover:text-ink"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold text-ink-soft hover:border-line-strong hover:text-ink"
               >
                 <Download className="size-4" aria-hidden /> Excel
               </a>
@@ -130,14 +131,14 @@ export function PayrollScreen() {
 
       <style>{`@media print { body * { visibility: hidden !important; } #nomina-impresion, #nomina-impresion * { visibility: visible !important; } #nomina-impresion { position: absolute; inset: 0 0 auto 0; } }`}</style>
       <div id="nomina-impresion" className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-5">
+      <div className={cn("grid grid-cols-1 gap-3 min-[420px]:grid-cols-2", money ? "max-lg:[&>:first-child]:col-span-full lg:grid-cols-6 lg:[&>*]:col-span-2 lg:[&>:nth-child(-n+2)]:col-span-3" : "lg:grid-cols-4")}>
         {money ? (
-          <StatTile label="Nómina" value={formatCop(totals.nomina)} hint="Devengado de la quincena" tone="glow" icon={<Wallet />} />
+          <StatTile label="Nómina" value={formatCop(totals.nomina)} hint="Devengado de la quincena" tone="accent" icon={<Wallet />} />
         ) : (
-          <StatTile label="Horas trabajadas" value={hrs(report.lines.reduce((s, l) => s + l.workedHours, 0))} tone="glow" />
+          <StatTile label="Horas trabajadas" value={hrs(report.lines.reduce((s, l) => s + l.workedHours, 0))} tone="accent" />
         )}
         {money ? (
-          <StatTile label="Seguridad social" value={formatCop(totals.seguridad)} hint="Asumida por SMI, no se descuenta" tone="pending" />
+          <StatTile label="Seguridad social" value={formatCop(totals.seguridad)} hint="Asumida por SMI, no se descuenta" />
         ) : (
           <StatTile label="Horas extra" value={hrs(report.lines.reduce((s, l) => s + extraHours(l), 0))} tone="pending" />
         )}
@@ -161,7 +162,7 @@ export function PayrollScreen() {
           )}
           {open > 0 && (
             <p className="flex items-start gap-2 rounded-xl border border-pending/40 bg-pending/10 p-3 text-sm text-pending">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden /> Hay {open} registro(s) sin salida: no cuentan hasta que se corrijan.
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden /> Hay {plural(open, "registro", "registros")} sin salida: no {open === 1 ? "cuenta" : "cuentan"} hasta corregirlo{open === 1 ? "" : "s"}.
             </p>
           )}
         </div>
@@ -175,7 +176,7 @@ export function PayrollScreen() {
             <Panel as="article" key={l.userId}>
               <header className="mb-3 flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate font-display text-lg font-semibold text-ink">{l.name}</p>
+                  <p className="truncate text-lg font-semibold text-ink">{l.name}</p>
                   <p className="text-sm text-muted">
                     {report.people.find((p) => p.id === l.userId)?.positionTitle ?? "Sin puesto"}
                     {money ? ` · ${l.monthlySalary === null ? "sin sueldo" : `${formatCop(l.monthlySalary)}/mes`}` : ""}
@@ -201,7 +202,7 @@ export function PayrollScreen() {
                         ["Prestaciones sociales (plus de SMI, no se descuentan)", formatCop(l.prestaciones.total)],
                         ["Seguridad social (asumida por SMI)", formatCop(l.employerCost)],
                         ["Costo total del trabajador", formatCop(l.earned + l.employerCost)],
-                        ["Neto a pagar", <strong key="net" className="text-glow">{formatCop(l.net)}</strong>],
+                        ["Neto a pagar", <strong key="net" className="text-accent">{formatCop(l.net)}</strong>],
                       ]
                     : [
                         ["Trabajadas / horario", `${hrs(l.workedHours)} / ${hrs(l.scheduledHours)}`],
@@ -228,7 +229,7 @@ export function PayrollScreen() {
       {money && (
         <section aria-labelledby="consolidado-title" className="rounded-xl border border-line p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 id="consolidado-title" className="font-display text-lg font-semibold text-ink">
+            <h2 id="consolidado-title" className=" text-lg font-semibold text-ink">
               Consolidado de la quincena
             </h2>
             <Button className="print:hidden" variant="secondary" size="sm" icon={<Printer className="size-4" />} onClick={() => window.print()}>
@@ -253,7 +254,7 @@ export function PayrollScreen() {
               </tr>
               <tr className="font-semibold">
                 <td className="py-2 text-ink">TOTAL GENERAL</td>
-                <td className="py-2 text-right text-glow">{formatCop(totals.total)}</td>
+                <td className="py-2 text-right text-accent">{formatCop(totals.total)}</td>
               </tr>
             </tbody>
           </table>
@@ -310,7 +311,7 @@ function IndirectModal({ positions, onClose, onChanged }: { positions: IndirectP
             </Field>
             <Field label="Sueldo mensual">{(id) => <MoneyInput id={id} value={draft.monthlySalary} onChange={(v) => setDraft({ ...draft, monthlySalary: v })} />}</Field>
             <label className="flex h-11 items-center gap-2 text-sm text-ink-soft">
-              <input type="checkbox" checked={draft.conPrestaciones} onChange={(e) => setDraft({ ...draft, conPrestaciones: e.target.checked })} className="size-5 accent-[var(--color-glow)]" />
+              <input type="checkbox" checked={draft.conPrestaciones} onChange={(e) => setDraft({ ...draft, conPrestaciones: e.target.checked })} className="size-5 accent-[var(--color-accent)]" />
               Con prestaciones
             </label>
             <Button
@@ -352,7 +353,7 @@ function IndirectRow({ position, onChanged }: { position: IndirectPosition; onCh
       <Field label="Nombre">{(id) => <Input id={id} value={personName} maxLength={120} onChange={(e) => setPersonName(e.target.value)} />}</Field>
       <Field label="Sueldo mensual">{(id) => <MoneyInput id={id} value={salary} onChange={setSalary} />}</Field>
       <label className="flex h-11 items-center gap-2 text-sm text-ink-soft">
-        <input type="checkbox" checked={prest} onChange={(e) => setPrest(e.target.checked)} className="size-5 accent-[var(--color-glow)]" />
+        <input type="checkbox" checked={prest} onChange={(e) => setPrest(e.target.checked)} className="size-5 accent-[var(--color-accent)]" />
         Con prestaciones
       </label>
       {dirty && (
@@ -406,18 +407,18 @@ function PersonModal({ report, line, onClose, onChanged }: { report: PayrollRepo
     <Modal open onClose={onClose} title={line.name} description={`Quincena del ${periodLabel(report)}`} size="xl">
       <div className="flex flex-col gap-5">
         {!report.moneyHidden && (
-          <section aria-labelledby="sueldo-title" className="rounded-xl border border-line bg-night/40 p-3">
+          <section aria-labelledby="sueldo-title" className="rounded-xl border border-line bg-night p-3">
             <h3 id="sueldo-title" className="mb-2 font-semibold text-ink">
               Sueldo
             </h3>
             <div className="flex flex-wrap items-end gap-3">
               <Field label="Sueldo mensual">{(id) => <MoneyInput id={id} value={salary} onChange={setSalary} />}</Field>
               <label className="flex h-11 items-center gap-2 text-sm text-ink-soft">
-                <input type="checkbox" checked={transport} onChange={(e) => setTransport(e.target.checked)} className="size-5 accent-[var(--color-glow)]" />
+                <input type="checkbox" checked={transport} onChange={(e) => setTransport(e.target.checked)} className="size-5 accent-[var(--color-accent)]" />
                 Recibe auxilio de transporte
               </label>
               <label className="flex h-11 items-center gap-2 text-sm text-ink-soft">
-                <input type="checkbox" checked={seguridad} onChange={(e) => setSeguridad(e.target.checked)} className="size-5 accent-[var(--color-glow)]" />
+                <input type="checkbox" checked={seguridad} onChange={(e) => setSeguridad(e.target.checked)} className="size-5 accent-[var(--color-accent)]" />
                 SMI paga su seguridad social y prestaciones
               </label>
               <Button
@@ -479,7 +480,7 @@ function PersonModal({ report, line, onClose, onChanged }: { report: PayrollRepo
               )}
               <li className="flex justify-between gap-3 border-t border-line pt-1 font-semibold">
                 <span className="text-ink">Neto a pagar (sin descontar prestaciones ni seguridad social)</span>
-                <span className="tabular text-glow">{formatCop(line.net)}</span>
+                <span className="tabular text-accent">{formatCop(line.net)}</span>
               </li>
             </ul>
             <h4 className="mb-2 mt-4 text-sm font-semibold text-ink">Seguridad social y prestaciones (asumidas por SMI)</h4>
@@ -510,7 +511,7 @@ function PersonModal({ report, line, onClose, onChanged }: { report: PayrollRepo
               </li>
               <li className="flex justify-between gap-3 border-t border-line pt-1 font-semibold">
                 <span className="text-ink">Costo total del trabajador (nómina + seguridad social)</span>
-                <span className="tabular text-glow">{formatCop(line.earned + line.employerCost)}</span>
+                <span className="tabular text-accent">{formatCop(line.earned + line.employerCost)}</span>
               </li>
             </ul>
             <h4 className="mb-2 mt-4 text-sm font-semibold text-ink">Bonificaciones y descuentos de esta quincena</h4>
@@ -696,7 +697,7 @@ function RulesModal({ settings, onClose, onSaved }: { settings: PayrollSettings;
           {(id, d) => <MoneyInput id={id} ariaDescribedBy={d} value={form.transportAllowance} onChange={(v) => set("transportAllowance", v ?? 0)} allowEmpty={false} />}
         </Field>
         <label className="flex items-start gap-2 text-sm text-ink-soft sm:col-span-2">
-          <input type="checkbox" checked={form.autoAttendance} onChange={(e) => set("autoAttendance", e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-glow)]" />
+          <input type="checkbox" checked={form.autoAttendance} onChange={(e) => set("autoAttendance", e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-accent)]" />
           <span>
             <span className="font-semibold text-ink">Sumar solas las horas del horario cada día</span>
             <span className="block text-xs text-muted">Desde el inicio del contrato, cada día de trabajo suma sus turnos al terminar. Lo que se registre a mano o una falta reemplaza ese día.</span>
@@ -722,7 +723,7 @@ function RulesModal({ settings, onClose, onSaved }: { settings: PayrollSettings;
         {pct("cajaPct", "Caja de compensación", "Ley: 4 %")}
         {pct("arlPct", "ARL", "Riesgo I (taller): 0,522 %")}
         <label className="flex items-start gap-2 text-sm text-ink-soft sm:col-span-2">
-          <input type="checkbox" checked={form.exoneracionParafiscales} onChange={(e) => set("exoneracionParafiscales", e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-glow)]" />
+          <input type="checkbox" checked={form.exoneracionParafiscales} onChange={(e) => set("exoneracionParafiscales", e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-accent)]" />
           <span>
             <span className="font-semibold text-ink">Exonerados de salud, SENA e ICBF</span>
             <span className="block text-xs text-muted">Aplica si el sueldo es menor a 10 SMMLV (art. 114-1 ET). Si está apagado, el empleador paga también salud, SENA e ICBF.</span>

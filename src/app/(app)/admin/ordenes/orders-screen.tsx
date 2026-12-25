@@ -77,7 +77,7 @@ export function OrdersScreen() {
         description="Cada orden nace con el ingreso de las piezas y genera las tareas de cada puesto. En «Activas» aparecen en el orden recomendado."
         actions={
           <>
-            <a href={api.exportUrl("ordenes")} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 font-display text-sm font-semibold text-ink-soft hover:border-glow/60 hover:text-ink">
+            <a href={api.exportUrl("ordenes")} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 text-sm font-semibold text-ink-soft hover:border-line-strong hover:text-ink">
               <Download className="size-4" aria-hidden /> Excel
             </a>
             <Button icon={<ClipboardPlus className="size-5" />} onClick={() => setParam({ nueva: "1" })}>
@@ -113,7 +113,7 @@ export function OrdersScreen() {
       {(view === "entregadas" || view === "todas") && (
         <p className="mb-4 text-sm text-muted">
           Aquí van las órdenes abiertas y las entregadas en los últimos {ORDER_WINDOW_DAYS} días. Las anteriores están en{" "}
-          <Link href="/admin/historico" className="font-semibold text-glow hover:underline">
+          <Link href="/admin/historico" className="font-semibold text-accent hover:underline">
             Histórico
           </Link>
           .

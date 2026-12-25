@@ -26,7 +26,7 @@ function lastDayOfMonth(year: number, month: number): number {
 }
 
 export function quincenaByKey(key: string): Quincena | null {
-  const m = key.match(/^(\d{4})-(0[1-9]|1[0-2])-([12])$/);
+  const m = key.match(/^((?:19|20|21)\d{2})-(0[1-9]|1[0-2])-([12])$/);
   if (!m) return null;
   const [, y, mm, half] = m;
   const year = Number(y);

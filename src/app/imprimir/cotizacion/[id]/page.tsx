@@ -32,34 +32,34 @@ export default async function PrintQuote({ params }: { params: Promise<{ id: str
   const issued = quote.issuedAt ?? quote.createdAt;
 
   return (
-    <div className="min-h-dvh bg-white text-[#0b1426] print:min-h-0">
+    <div className="min-h-dvh bg-white text-[#1a1a18] print:min-h-0">
       <div className="mx-auto max-w-3xl px-8 py-10 print:px-0 print:py-0">
         <div className="mb-6 flex justify-end gap-2 print:hidden">
           <PrintButton />
         </div>
-        <header className="flex items-start justify-between gap-6 border-b-2 border-[#14336a] pb-5">
+        <header className="flex items-start justify-between gap-6 border-b-2 border-[#1a1a18] pb-5">
           <div>
-            <p className="text-2xl font-bold text-[#14336a]">{legal.companyName || settings.workshopName}</p>
-            <p className="text-sm text-[#3b4a66]">
+            <p className="text-2xl font-bold text-[#1a1a18]">{legal.companyName || settings.workshopName}</p>
+            <p className="text-sm text-[#5c5c58]">
               {legal.nit ? `NIT ${legal.nit}` : ""}
               {legal.address ? ` · ${legal.address}` : ""}
               {legal.city ? `, ${legal.city}` : ""}
             </p>
-            <p className="text-sm text-[#3b4a66]">
+            <p className="text-sm text-[#5c5c58]">
               {[legal.phone, legal.email, legal.website].filter(Boolean).join(" · ")}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#3b4a66]">Cotización</p>
+            <p className="text-xs font-semibold text-[#5c5c58]">Cotización</p>
             <p className="text-2xl font-bold">{quote.folio}</p>
-            <p className="text-sm text-[#3b4a66]">Fecha: {formatDate(issued, { day: "numeric", month: "long", year: "numeric" })}</p>
-            <p className="text-sm text-[#3b4a66]">Válida hasta: {formatDate(quoteValidUntil(quote), { day: "numeric", month: "long", year: "numeric" })}</p>
+            <p className="text-sm text-[#5c5c58]">Fecha: {formatDate(issued, { day: "numeric", month: "long", year: "numeric" })}</p>
+            <p className="text-sm text-[#5c5c58]">Válida hasta: {formatDate(quoteValidUntil(quote), { day: "numeric", month: "long", year: "numeric" })}</p>
           </div>
         </header>
 
         <section className="mt-6 grid grid-cols-2 gap-6 text-sm">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#3b4a66]">Cliente</p>
+            <p className="text-xs font-semibold text-[#5c5c58]">Cliente</p>
             <p className="font-semibold">{quote.clientName}</p>
             {client?.nit && <p>NIT/C.C. {formatNit(client.nit, client.kind === "empresa" ? client.dv : null)}</p>}
             {client?.contactName && <p>Atención: {client.contactName}</p>}
@@ -67,19 +67,19 @@ export default async function PrintQuote({ params }: { params: Promise<{ id: str
             {client?.city && <p>{client.city}</p>}
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#3b4a66]">Trabajo</p>
+            <p className="text-xs font-semibold text-[#5c5c58]">Trabajo</p>
             <p className="font-semibold">{quote.title}</p>
             <p>
               Cantidad: {quote.quantity} · {DIFFICULTY_LABEL[quote.difficulty]}
               {quote.urgent ? " · Urgente" : ""}
             </p>
-            {quote.description && <p className="mt-1 whitespace-pre-wrap text-[#3b4a66]">{quote.description}</p>}
+            {quote.description && <p className="mt-1 whitespace-pre-wrap text-[#5c5c58]">{quote.description}</p>}
           </div>
         </section>
 
         <table className="mt-8 w-full text-sm">
           <thead>
-            <tr className="border-b border-[#c9d3e6] text-left text-xs uppercase tracking-wider text-[#3b4a66]">
+            <tr className="border-b border-[#c9c9c5] text-left text-xs text-[#5c5c58]">
               <th className="py-2">Concepto</th>
               <th className="py-2 text-right">Cantidad</th>
               <th className="py-2 text-right">Valor unitario</th>
@@ -88,7 +88,7 @@ export default async function PrintQuote({ params }: { params: Promise<{ id: str
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-b border-[#e3e8f2]">
+              <tr key={r.id} className="border-b border-[#e3e3e0]">
                 <td className="py-2">{r.label}</td>
                 <td className="py-2 text-right tabular-nums">{r.qty}</td>
                 <td className="py-2 text-right tabular-nums">{formatCop(r.units > 0 ? Math.round(r.value / r.units) : r.value)}</td>
@@ -119,7 +119,7 @@ export default async function PrintQuote({ params }: { params: Promise<{ id: str
             <dt>IVA ({quote.ivaPct} %)</dt>
             <dd>{formatCop(t.iva)}</dd>
           </div>
-          <div className="mt-1 flex justify-between border-t-2 border-[#14336a] py-2 text-lg font-bold">
+          <div className="mt-1 flex justify-between border-t-2 border-[#1a1a18] py-2 text-lg font-bold">
             <dt>Total</dt>
             <dd>{formatCop(t.total)}</dd>
           </div>
@@ -133,15 +133,15 @@ export default async function PrintQuote({ params }: { params: Promise<{ id: str
 
         {quote.notes && (
           <section className="mt-8 text-sm">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#3b4a66]">Condiciones</p>
+            <p className="text-xs font-semibold text-[#5c5c58]">Condiciones</p>
             <p className="whitespace-pre-wrap">{quote.notes}</p>
           </section>
         )}
         <section className="mt-8 text-sm">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#3b4a66]">Garantía</p>
+          <p className="text-xs font-semibold text-[#5c5c58]">Garantía</p>
           <p>{warranty}</p>
         </section>
-        <footer className="mt-12 border-t border-[#c9d3e6] pt-4 text-xs text-[#3b4a66]">
+        <footer className="mt-12 border-t border-[#c9c9c5] pt-4 text-xs text-[#5c5c58]">
           Precios en pesos colombianos. Esta cotización no es una factura. Tratamos los datos de contacto según nuestra política de tratamiento de datos personales (Ley 1581 de
           2012).
         </footer>

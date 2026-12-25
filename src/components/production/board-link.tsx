@@ -21,14 +21,14 @@ export function BoardLinkCard() {
 
   const url = token ? `${window.location.origin}/tablero/${token}` : null;
   return (
-    <section className="hud-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="tablero-title">
+    <section className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="tablero-title">
       <div className="min-w-0">
-        <h2 id="tablero-title" className="flex items-center gap-2 font-display font-semibold text-ink">
-          <MonitorPlay className="size-5 text-glow" aria-hidden /> Tablero de operarios
+        <h2 id="tablero-title" className="flex items-center gap-2 font-semibold text-ink">
+          <MonitorPlay className="size-5 text-muted" aria-hidden /> Tablero de operarios
         </h2>
         <p className="text-sm text-muted">
           Todas las colas en una pantalla del taller (televisor o tablet). Solo lectura, sin clientes ni precios. Para que cada operario vea solo la suya en su celular, usa{" "}
-          <a href="/admin/dispositivos" className="font-semibold text-glow hover:underline">
+          <a href="/admin/dispositivos" className="font-semibold text-accent hover:underline">
             Accesos QR
           </a>
           .
@@ -40,7 +40,7 @@ export function BoardLinkCard() {
           target="_blank"
           rel="noopener noreferrer"
           aria-disabled={!url}
-          className="inline-flex h-11 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold text-ink-soft hover:border-glow/60 hover:text-ink"
+          className="inline-flex h-11 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold text-ink-soft hover:border-line-strong hover:text-ink"
         >
           <ExternalLink className="size-4" aria-hidden /> Abrir
         </a>

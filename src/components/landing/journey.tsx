@@ -103,7 +103,7 @@ export function Journey({ children, poster }: { children: ReactNode; poster: Rea
             <SceneBoundary onError={() => setFailed(true)}>
               <WorkshopScene progress={scrollYProgress} active={inView} reduced={reduced} onLost={() => setFailed(true)} />
             </SceneBoundary>
-            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(3_8_18/0.85)_0%,rgb(3_8_18/0.35)_45%,transparent_70%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(0deg,var(--color-page)_48%,transparent_72%)] sm:bg-[linear-gradient(90deg,var(--color-page)_8%,rgb(17_18_20/0.7)_38%,transparent_64%)]" />
           </div>
         )}
       </motion.div>

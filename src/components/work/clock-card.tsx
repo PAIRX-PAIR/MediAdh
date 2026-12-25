@@ -35,9 +35,9 @@ export function ClockCard({ today }: { today: string }) {
   const extraTotal = data ? extras.reduce((sum, k) => sum + data.hours[k], 0) : 0;
 
   return (
-    <section className="hud-panel p-4" aria-labelledby="reloj-title">
+    <section className="card p-4" aria-labelledby="reloj-title">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 id="reloj-title" className="hud-label flex items-center gap-2 text-glow-soft">
+        <h2 id="reloj-title" className="flex items-center gap-2 text-base font-semibold text-ink">
           <Clock className="size-4" aria-hidden /> Mi horario
         </h2>
         {data && <span className="text-xs text-muted">Quincena {formatDate(data.quincena.from, { day: "numeric" })}–{formatDate(data.quincena.to, { day: "numeric", month: "short" })}</span>}
@@ -78,14 +78,14 @@ export function ClockCard({ today }: { today: string }) {
               ))}
             </ul>
           )}
-          <dl className="grid grid-cols-2 gap-2 text-sm">
-            <div className="rounded-lg border border-line bg-night/40 p-2.5">
+          <dl className="grid grid-cols-2 gap-4 text-sm">
+            <div className="border-t border-line pt-3">
               <dt className="text-xs text-muted">Trabajadas en la quincena</dt>
-              <dd className="tabular font-display text-lg font-semibold text-ink">{hours(data.workedHours)}</dd>
+              <dd className="tabular text-lg font-semibold text-ink">{hours(data.workedHours)}</dd>
             </div>
-            <div className="rounded-lg border border-line bg-night/40 p-2.5">
+            <div className="border-t border-line pt-3">
               <dt className="text-xs text-muted">Horas extra</dt>
-              <dd className="tabular font-display text-lg font-semibold text-pending">{hours(extraTotal)}</dd>
+              <dd className="tabular text-lg font-semibold text-ink">{hours(extraTotal)}</dd>
             </div>
           </dl>
           {extras.length > 0 && (

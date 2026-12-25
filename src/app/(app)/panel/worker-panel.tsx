@@ -36,7 +36,7 @@ export function WorkerPanel() {
     <div className="flex flex-col gap-5">
       <PageHeader
         eyebrow={formatDate(data.today, { weekday: "long", day: "numeric", month: "long" })}
-        title={`Hola, ${data.me.displayName.split(" ")[0]}`}
+        title="Mi día"
         description={
           <>
             {data.me.positionTitle ?? "Sin puesto"}
@@ -45,23 +45,22 @@ export function WorkerPanel() {
           </>
         }
       />
-
-      <section className="hud-panel hud-corners grid grid-cols-3 gap-2 p-4" aria-label="Mi día">
+      <section className="card grid grid-cols-3 gap-2 p-4" aria-label="Mi día">
         <div className="flex flex-col items-center gap-1 text-center">
           <Ring value={open.length + doneToday.length ? doneToday.length / (open.length + doneToday.length) : 0} tone="done" label={`${doneToday.length} tareas terminadas hoy`}>
-            <span className="tabular font-display text-lg font-bold">{doneToday.length}</span>
+            <span className="tabular text-lg font-semibold">{doneToday.length}</span>
           </Ring>
           <span className="text-xs text-muted">Hechas hoy</span>
         </div>
         <div className="flex flex-col items-center gap-1 text-center">
-          <Ring value={open.length ? 1 : 0} tone={open.some((t) => t.status === "bloqueada") ? "blocked" : "glow"} label={`${open.length} tareas abiertas`}>
-            <span className="tabular font-display text-lg font-bold">{open.length}</span>
+          <Ring value={open.length ? 1 : 0} tone={open.some((t) => t.status === "bloqueada") ? "blocked" : "accent"} label={`${open.length} tareas abiertas`}>
+            <span className="tabular text-lg font-semibold">{open.length}</span>
           </Ring>
           <span className="text-xs text-muted">Pendientes</span>
         </div>
         <div className="flex flex-col items-center gap-1 text-center">
           <Ring value={pieces ? piecesDone / pieces : 0} tone="pending" label={`${piecesDone} de ${pieces} piezas`}>
-            <span className="tabular font-display text-sm font-bold">{pieces ? `${Math.round((piecesDone / pieces) * 100)}%` : "—"}</span>
+            <span className="tabular text-sm font-semibold">{pieces ? `${Math.round((piecesDone / pieces) * 100)}%` : "—"}</span>
           </Ring>
           <span className="text-xs text-muted">Piezas</span>
         </div>
@@ -72,10 +71,10 @@ export function WorkerPanel() {
       {next ? (
         <section aria-labelledby="sigue-title">
           <div className="mb-2 flex items-center justify-between">
-            <h2 id="sigue-title" className="hud-label text-glow-soft">
+            <h2 id="sigue-title" className="text-base font-semibold text-ink">
               Sigue con
             </h2>
-            <Link href="/tareas" className="inline-flex items-center gap-1 text-sm font-semibold text-glow">
+            <Link href="/tareas" className="inline-flex items-center gap-1 text-sm font-semibold text-accent">
               Todas ({open.length}) <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
@@ -86,22 +85,22 @@ export function WorkerPanel() {
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <Link href="/solicitudes?nueva=1" className="hud-panel flex min-h-24 flex-col items-start justify-between gap-2 p-4 transition-colors hover:border-glow/50">
-          <PackagePlus className="size-6 text-glow" aria-hidden />
-          <span className="font-display font-semibold text-ink">Pedir material</span>
+        <Link href="/solicitudes?nueva=1" className="card flex min-h-24 flex-col items-start justify-between gap-2 p-4 transition-colors hover:border-line-strong">
+          <PackagePlus className="size-6 text-muted" aria-hidden />
+          <span className=" font-semibold text-ink">Pedir material</span>
         </Link>
-        <Link href="/cierre" className="hud-panel flex min-h-24 flex-col items-start justify-between gap-2 p-4 transition-colors hover:border-glow/50">
-          <ClipboardCheck className={closedToday ? "size-6 text-done" : "size-6 text-glow"} aria-hidden />
-          <span className="font-display font-semibold text-ink">{closedToday ? "Día cerrado" : "Cerrar mi día"}</span>
+        <Link href="/cierre" className="card flex min-h-24 flex-col items-start justify-between gap-2 p-4 transition-colors hover:border-line-strong">
+          <ClipboardCheck className={closedToday ? "size-6 text-done" : "size-6 text-accent"} aria-hidden />
+          <span className=" font-semibold text-ink">{closedToday ? "Día cerrado" : "Cerrar mi día"}</span>
         </Link>
       </div>
 
       <PushCard compact />
 
       {data.announcements.length > 0 && (
-        <section className="hud-panel p-4" aria-labelledby="avisos-title">
-          <h2 id="avisos-title" className="mb-2 flex items-center gap-2 font-display font-semibold text-ink">
-            <Megaphone className="size-5 text-glow" aria-hidden /> Avisos del taller
+        <section id="avisos" className="card scroll-mt-20 p-4" aria-labelledby="avisos-title">
+          <h2 id="avisos-title" className="mb-2 flex items-center gap-2 font-semibold text-ink">
+            <Megaphone className="size-5 text-muted" aria-hidden /> Avisos del taller
           </h2>
           <ul className="flex flex-col gap-2">
             {data.announcements.slice(0, 4).map((a) => (

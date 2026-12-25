@@ -38,7 +38,7 @@ export default function AuditPage() {
       ) : list.length === 0 ? (
         <EmptyState icon={<ShieldCheck />} title="Sin registros" />
       ) : (
-        <div className="hud-panel overflow-x-auto p-0">
+        <div className="card overflow-x-auto p-0">
           <table className="w-full min-w-[40rem] text-sm">
             <thead className="text-left text-xs text-muted">
               <tr className="border-b border-line">
@@ -53,7 +53,7 @@ export default function AuditPage() {
                 <tr key={e.id} className="border-b border-line/50">
                   <td className="tabular whitespace-nowrap px-4 py-2 text-xs text-muted">{formatDateTime(e.at)}</td>
                   <td className="px-2 py-2 text-ink">{e.actorName ?? "Sistema"}</td>
-                  <td className="px-2 py-2 font-mono text-xs text-glow-soft">{e.action}</td>
+                  <td className="px-2 py-2 font-mono text-xs text-ink-soft">{e.action}</td>
                   <td className="px-4 py-2 text-ink-soft">{[e.target, e.detail].filter(Boolean).join(" · ") || "—"}</td>
                 </tr>
               ))}

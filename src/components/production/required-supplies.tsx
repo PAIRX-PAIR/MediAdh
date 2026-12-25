@@ -55,7 +55,7 @@ export function RequiredSuppliesModal({ orderId, onClose }: { orderId: string; o
       <div className="flex flex-col gap-5">
         {editable && (
           <form
-            className="flex flex-col gap-3 rounded-xl border border-line bg-night/50 p-3.5"
+            className="flex flex-col gap-3 rounded-xl border border-line bg-night p-3.5"
             onSubmit={(e) => {
               e.preventDefault();
               if (valid) void add();
@@ -89,13 +89,13 @@ export function RequiredSuppliesModal({ orderId, onClose }: { orderId: string; o
         )}
 
         <section>
-          <h3 className="mb-2 font-display font-semibold text-ink">Por conseguir ({pending.length})</h3>
+          <h3 className="mb-2 font-semibold text-ink">Por conseguir ({pending.length})</h3>
           {pending.length === 0 ? (
             <p className="text-sm text-muted">{lines.length === 0 ? "Esta orden todavía no pide insumos." : "No falta ningún insumo."}</p>
           ) : (
             <ul className="flex flex-col gap-2">
               {pending.map(({ kind, supply: l }) => (
-                <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-line bg-night/50 p-3">
+                <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-line bg-night p-3">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-ink">{l.name}</p>
                     <p className="text-xs text-muted">
@@ -138,7 +138,7 @@ export function RequiredSuppliesModal({ orderId, onClose }: { orderId: string; o
 
         {done.length > 0 && (
           <section>
-            <h3 className="mb-2 font-display font-semibold text-ink">Ya están ({done.length})</h3>
+            <h3 className="mb-2 font-semibold text-ink">Ya están ({done.length})</h3>
             <ul className="flex flex-col gap-2">
               {done.map(({ supply: l }) => (
                 <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-done/30 bg-done/5 p-3">

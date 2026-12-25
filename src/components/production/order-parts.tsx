@@ -2,6 +2,7 @@
 
 import { AlertTriangle, CalendarClock, Clock3, FileWarning, Receipt, ShieldAlert } from "lucide-react";
 import Link from "next/link";
+import { Cota } from "@/components/ui/cota";
 import { Chip, cn } from "@/components/ui/primitives";
 import { DIFFICULTY_LABEL, ORDER_STATUS_TONE, PROCESS_LABEL, formatDate } from "@/lib/domain/labels";
 import { ORDER_STATUS_LABEL, isLate } from "@/lib/domain/lifecycle";
@@ -52,6 +53,20 @@ export function DueBadge({ order, today, timezone, now }: { order: OrderView; to
   );
 }
 
+/** La ruta de la orden, acotada como en un plano: un tramo por paso y, con palabras, lo que falta. */
+export function RouteLine({ items, machines }: { items: OrderView["workItems"]; machines: Map<string, Machine> }) {
+  if (items.length === 0) return null;
+  const pending = items.filter((w) => w.status !== "completada");
+  const current = pending.find((w) => w.status === "en_proceso") ?? pending[0];
+  const names = pending.map((w) => (w.machineId && machines.get(w.machineId)?.name) || PROCESS_LABEL[w.process]).filter((n, i, all) => n !== all[i - 1]);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Cota steps={items.map((w) => ({ key: w.id, state: w.status === "completada" ? "hecho" : w.status === "bloqueada" ? "detenido" : w === current ? "actual" : "pendiente" }))} />
+      <p className="truncate text-[13px] text-ink-soft">{names.length ? names.join(" → ") : "Ruta terminada"}</p>
+    </div>
+  );
+}
+
 /** One work order as a dense, scannable row/card. */
 export function OrderCard({
   order,
@@ -76,11 +91,10 @@ export function OrderCard({
     <Link
       href={href}
       scroll={false}
-      className="hud-panel group relative flex flex-col gap-2 overflow-hidden p-4 transition-colors hover:border-glow/50 active:scale-[0.995]"
+      className="card group relative flex flex-col gap-2 overflow-hidden p-4 transition-colors hover:border-line-strong"
     >
-      {order.urgent && <span className="hazard-stripe absolute inset-x-0 top-0 h-1" aria-hidden />}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="tabular font-mono text-sm font-semibold text-glow">{order.folio}</span>
+        <span className="tabular font-mono text-sm font-semibold text-ink">{order.folio}</span>
         <OrderStatusChip status={order.status} />
         {order.urgent && <Chip tone="urgent">Urgente</Chip>}
         {order.difficulty > 1 && <Chip tone="pending">{DIFFICULTY_LABEL[order.difficulty]}</Chip>}
@@ -94,7 +108,7 @@ export function OrderCard({
         {blocked && <FileWarning className="size-4 text-blocked" aria-label="Tiene pasos bloqueados" />}
       </div>
       <div className="min-w-0">
-        <p className="truncate font-display text-[17px] font-semibold text-ink">{order.title}</p>
+        <p className="truncate text-base font-semibold text-ink">{order.title}</p>
         <p className="truncate text-sm text-muted">
           {order.clientName} · {order.intake.quantity} {order.intake.quantity === 1 ? "pieza" : "piezas"}
         </p>
@@ -106,14 +120,8 @@ export function OrderCard({
           {order.workItems.length === 0 ? "Sin ruta" : `${done}/${order.workItems.length} pasos · ${Math.round(hours * 10) / 10} h pendientes`}
         </span>
       </div>
-      {(pending.length > 0 || (order.finalPrice ?? order.price) !== null) && (
-        <div className="flex items-center justify-between gap-3 text-xs">
-          <p className="min-w-0 truncate text-faint">
-            {pending.map((w) => `${PROCESS_LABEL[w.process]}${w.machineId ? ` ${machines.get(w.machineId)?.name ?? ""}` : ""}`).join(" → ")}
-          </p>
-          {(order.finalPrice ?? order.price) !== null && <span className="tabular shrink-0 text-ink-soft">{formatCop(order.finalPrice ?? order.price)}</span>}
-        </div>
-      )}
+      <RouteLine items={order.workItems} machines={machines} />
+      {(order.finalPrice ?? order.price) !== null && <p className="tabular text-right text-sm font-medium text-ink">{formatCop(order.finalPrice ?? order.price)}</p>}
     </Link>
   );
 }

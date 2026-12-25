@@ -62,7 +62,7 @@ export function LegalShell({
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4">
           <Link href="/" className="flex items-center gap-2" aria-label="Inicio">
             <BrandMark className="size-8" />
-            <span className="font-display font-bold text-ink">S.M.I.</span>
+            <span className=" font-semibold text-ink">S.M.I.</span>
           </Link>
           <Link href="/legal" className="ml-auto inline-flex h-11 items-center gap-1.5 text-sm text-muted hover:text-ink">
             <ArrowLeft className="size-4" aria-hidden /> Centro legal
@@ -70,8 +70,8 @@ export function LegalShell({
         </div>
       </header>
       <main id="contenido" className="legal mx-auto max-w-3xl px-4 py-10">
-        <p className="hud-label mb-2">{kicker}</p>
-        <h1 className="text-balance font-display text-3xl font-bold text-ink sm:text-4xl">{title}</h1>
+        <p className="eyebrow mb-2">{kicker}</p>
+        <h1 className="text-balance text-3xl font-semibold text-ink sm:text-4xl">{title}</h1>
         <p className="mt-4 text-pretty text-lg text-ink-soft">{lead}</p>
         <p className="mt-3 text-sm text-muted">Versión vigente: {formatDate(legal.policyVersion, { day: "numeric", month: "long", year: "numeric" })}</p>
         <div className="mt-10">{children}</div>

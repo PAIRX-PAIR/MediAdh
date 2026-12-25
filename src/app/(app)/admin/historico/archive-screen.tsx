@@ -96,7 +96,7 @@ export function ArchiveScreen() {
         }
         actions={
           <>
-            <a href={api.exportUrl("ordenes")} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 font-display text-sm font-semibold text-ink-soft hover:border-glow/60 hover:text-ink">
+            <a href={api.exportUrl("ordenes")} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 text-sm font-semibold text-ink-soft hover:border-line-strong hover:text-ink">
               <Download className="size-4" aria-hidden /> Excel
             </a>
             <Button variant="secondary" icon={<FilePlus2 className="size-4" />} onClick={() => setAdding(true)}>
@@ -111,7 +111,7 @@ export function ArchiveScreen() {
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
           <Input type="search" aria-label="Buscar en el histórico" placeholder="Trabajo, cliente, insumo o proveedor" className="pl-10" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
-        <Select aria-label="Año" className="md:w-36" value={year} onChange={(e) => setYear(e.target.value)}>
+        <Select aria-label="Año" className="md:w-44" value={year} onChange={(e) => setYear(e.target.value)}>
           <option value="todos">Todos los años</option>
           {years.map((y) => (
             <option key={y} value={y}>
@@ -138,9 +138,9 @@ export function ArchiveScreen() {
             <StatTile label="Trabajos" value={rows.length} />
             <StatTile label="Precio total" value={formatCop(totals.price)} hint="Antes de IVA" />
             <StatTile label="Costo registrado" value={formatCop(totals.cost)} hint="Insumos + horas × tarifa" />
-            <StatTile label="A precios de hoy" value={formatCop(totals.adjusted)} tone="glow" hint="Con IPC" />
+            <StatTile label="A precios de hoy" value={formatCop(totals.adjusted)} tone="accent" hint="Con IPC" />
           </div>
-          <div className="hud-panel overflow-x-auto p-0">
+          <div className="card overflow-x-auto p-0">
             <table className="w-full min-w-[60rem] text-sm">
               <thead className="text-left text-xs text-muted">
                 <tr className="border-b border-line">
@@ -157,12 +157,12 @@ export function ArchiveScreen() {
               </thead>
               <tbody>
                 {rows.map(({ o, money, adjusted }) => (
-                  <tr key={o.id} className="border-b border-line/50 hover:bg-white/5">
-                    <td className="px-4 py-2.5">
-                      <Link href={`/admin/ordenes?o=${o.id}`} className="font-mono font-semibold text-glow hover:underline">
+                  <tr key={o.id} className="border-b border-line/50 hover:bg-hover">
+                    <td className="whitespace-nowrap px-4 py-2.5">
+                      <Link href={`/admin/ordenes?o=${o.id}`} className="font-mono font-semibold text-ink hover:underline">
                         {o.folio}
                       </Link>
-                      {o.historical && <span className="ml-1.5 text-[10px] uppercase tracking-wider text-faint">anterior</span>}
+                      {o.historical && <span className="ml-1.5 text-[10px] text-faint">anterior</span>}
                     </td>
                     <td className="max-w-64 px-2 py-2.5">
                       <span className="block truncate text-ink">{o.title}</span>
@@ -173,7 +173,7 @@ export function ArchiveScreen() {
                     <td className="tabular px-2 py-2.5 text-right text-ink-soft">{formatCop(money.supplies)}</td>
                     <td className="tabular px-2 py-2.5 text-right text-ink-soft">{formatCop(money.machineCost)}</td>
                     <td className="tabular px-2 py-2.5 text-right text-ink">{formatCop(money.price)}</td>
-                    <td className="tabular px-2 py-2.5 text-right text-glow-soft" title={adjusted ? `Índice ${adjusted.fromMonth} → ${adjusted.toMonth}` : "Falta el IPC de ese mes"}>
+                    <td className="tabular px-2 py-2.5 text-right text-accent" title={adjusted ? `Índice ${adjusted.fromMonth} → ${adjusted.toMonth}` : "Falta el IPC de ese mes"}>
                       {adjusted ? formatCop(adjusted.value) : "—"}
                     </td>
                     <td className="px-4 py-2.5">

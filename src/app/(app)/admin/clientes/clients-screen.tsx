@@ -1,5 +1,6 @@
 "use client";
 
+import { plural } from "@/lib/domain/plural";
 import { Archive, ArchiveRestore, Building2, Download, Edit3, Mail, Phone, Search, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -64,7 +65,7 @@ export function ClientsScreen() {
         description="Razón social, NIT con dígito de verificación, contactos e historial de trabajos de cada cliente."
         actions={
           <>
-            <a href={api.exportUrl("clientes")} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 font-display text-sm font-semibold text-ink-soft hover:border-glow/60 hover:text-ink">
+            <a href={api.exportUrl("clientes")} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 text-sm font-semibold text-ink-soft hover:border-line-strong hover:text-ink">
               <Download className="size-4" aria-hidden /> Excel
             </a>
             <Button icon={<UserPlus className="size-5" />} onClick={() => setEditing("new")}>
@@ -95,10 +96,10 @@ export function ClientsScreen() {
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {list.map((c) => (
             <li key={c.id}>
-              <button type="button" onClick={() => setParam("c", c.id)} className="hud-panel flex w-full flex-col gap-1.5 p-4 text-left transition-colors hover:border-glow/50">
+              <button type="button" onClick={() => setParam("c", c.id)} className="card flex w-full flex-col gap-1.5 p-4 text-left transition-colors hover:border-line-strong">
                 <span className="flex items-center justify-between gap-2">
-                  <span className="truncate font-display text-[17px] font-semibold text-ink">{c.name}</span>
-                  {c.tier > 1 && <Chip tone={c.tier === 3 ? "glow" : "neutral"}>{CLIENT_TIER_LABEL[c.tier]}</Chip>}
+                  <span className="truncate text-[17px] font-semibold text-ink">{c.name}</span>
+                  {c.tier > 1 && <Chip tone={c.tier === 3 ? "accent" : "neutral"}>{CLIENT_TIER_LABEL[c.tier]}</Chip>}
                 </span>
                 <span className="text-sm text-muted">
                   {CLIENT_KIND_LABEL[c.kind]}
@@ -106,7 +107,7 @@ export function ClientsScreen() {
                   {c.city ? ` · ${c.city}` : ""}
                 </span>
                 <span className="text-xs text-faint">
-                  {c.contactName || "Sin contacto"} · {orderCount.get(c.id) ?? 0} órdenes recientes
+                  {c.contactName || "Sin contacto"} · {plural(orderCount.get(c.id) ?? 0, "orden reciente", "órdenes recientes")}
                 </span>
               </button>
             </li>
@@ -163,7 +164,7 @@ function ClientDetail({ clientId, onClose, onEdit }: { clientId: string; onClose
           <Button size="sm" variant="secondary" icon={<Edit3 className="size-4" />} onClick={() => onEdit(client)}>
             Editar
           </Button>
-          <Link href={`/admin/ordenes?nueva=1`} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line-strong px-3 text-sm font-semibold text-ink-soft hover:border-glow/60">
+          <Link href={`/admin/ordenes?nueva=1`} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line-strong px-3 text-sm font-semibold text-ink-soft hover:border-line-strong">
             Nueva OT
           </Link>
           <Button
@@ -189,7 +190,7 @@ function ClientDetail({ clientId, onClose, onEdit }: { clientId: string; onClose
             [
               "Teléfono empresarial",
               client.companyPhone ? (
-                <a href={`tel:${client.companyPhone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1 text-glow hover:underline">
+                <a href={`tel:${client.companyPhone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1 text-accent hover:underline">
                   <Phone className="size-3.5" aria-hidden /> {client.companyPhone}
                 </a>
               ) : (
@@ -199,7 +200,7 @@ function ClientDetail({ clientId, onClose, onEdit }: { clientId: string; onClose
             [
               "Teléfono personal",
               client.personalPhone ? (
-                <a href={`tel:${client.personalPhone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1 text-glow hover:underline">
+                <a href={`tel:${client.personalPhone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1 text-accent hover:underline">
                   <Phone className="size-3.5" aria-hidden /> {client.personalPhone}
                 </a>
               ) : (
@@ -209,7 +210,7 @@ function ClientDetail({ clientId, onClose, onEdit }: { clientId: string; onClose
             [
               "Correo",
               client.email ? (
-                <a href={`mailto:${client.email}`} className="inline-flex items-center gap-1 text-glow hover:underline">
+                <a href={`mailto:${client.email}`} className="inline-flex items-center gap-1 text-accent hover:underline">
                   <Mail className="size-3.5" aria-hidden /> {client.email}
                 </a>
               ) : (
@@ -222,7 +223,7 @@ function ClientDetail({ clientId, onClose, onEdit }: { clientId: string; onClose
         {client.notes && <p className="whitespace-pre-wrap text-sm text-ink-soft">{client.notes}</p>}
 
         <section>
-          <h3 className="mb-2 font-display font-semibold text-ink">Historial de trabajos</h3>
+          <h3 className="mb-2 font-semibold text-ink">Historial de trabajos</h3>
           {!detail ? (
             <Spinner />
           ) : orders.length === 0 ? (
@@ -233,8 +234,8 @@ function ClientDetail({ clientId, onClose, onEdit }: { clientId: string; onClose
                 .sort((a, b) => b.intake.receivedAt.localeCompare(a.intake.receivedAt))
                 .map((o) => (
                   <li key={o.id}>
-                    <Link href={`/admin/ordenes?o=${o.id}`} className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-white/5">
-                      <span className="font-mono font-semibold text-glow">{o.folio}</span>
+                    <Link href={`/admin/ordenes?o=${o.id}`} className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-hover">
+                      <span className="font-mono font-semibold text-ink">{o.folio}</span>
                       <span className="min-w-0">
                         <span className="block truncate text-ink">{o.title}</span>
                         <span className="block text-xs text-muted">{formatDate(o.intake.receivedAt, { day: "numeric", month: "short", year: "numeric" })}</span>
@@ -252,12 +253,12 @@ function ClientDetail({ clientId, onClose, onEdit }: { clientId: string; onClose
 
         {detail && detail.quotes.length > 0 && (
           <section>
-            <h3 className="mb-2 font-display font-semibold text-ink">Cotizaciones</h3>
+            <h3 className="mb-2 font-semibold text-ink">Cotizaciones</h3>
             <ul className="flex flex-col gap-1.5">
               {detail.quotes.map((q) => (
                 <li key={q.id}>
-                  <Link href={`/admin/cotizador?c=${q.id}`} className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-white/5">
-                    <span className="font-mono font-semibold text-glow">{q.folio}</span>
+                  <Link href={`/admin/cotizador?c=${q.id}`} className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-hover">
+                    <span className="font-mono font-semibold text-ink">{q.folio}</span>
                     <span className="truncate text-ink">{q.title}</span>
                     <span className="flex items-center gap-2">
                       <span className="tabular hidden text-xs text-ink-soft sm:inline">{formatCop(quoteTotals(q).total)}</span>

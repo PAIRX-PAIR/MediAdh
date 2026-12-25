@@ -591,6 +591,8 @@ describe("ganancias del mes", () => {
     expect(report.profit).toBe(2_000_000 - 300_000 - report.payrollQ1 - report.payrollQ2 - report.employerCost);
     expect(report.goals.progress.next?.label).toBe("Meta 1");
     await expect(finance.financeReport(admin, "2026-13")).rejects.toMatchObject({ status: 400 });
+    // Un año imposible daba error 500 en vez de un aviso claro.
+    await expect(finance.financeReport(admin, "0000-01")).rejects.toMatchObject({ status: 400 });
   });
 });
 

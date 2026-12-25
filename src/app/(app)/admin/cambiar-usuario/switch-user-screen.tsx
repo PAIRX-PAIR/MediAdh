@@ -82,8 +82,8 @@ export function SwitchUserScreen() {
         <div className="flex flex-col gap-6">
           {GROUPS.map((g) =>
             grouped[g.id].length === 0 ? null : (
-              <section key={g.id} aria-labelledby={`grupo-${g.id}`} className="hud-panel p-4 sm:p-5">
-                <h2 id={`grupo-${g.id}`} className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+              <section key={g.id} aria-labelledby={`grupo-${g.id}`} className="card p-4 sm:p-5">
+                <h2 id={`grupo-${g.id}`} className="flex items-center gap-2 text-lg font-semibold text-ink">
                   {g.icon}
                   {g.title}
                   <span className="text-sm font-normal text-muted">· {g.hint}</span>

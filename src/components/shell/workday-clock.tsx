@@ -41,13 +41,13 @@ export function WorkdayClock({ date, shifts, timezone, className }: { date: stri
 
   return (
     <div className={cn("flex flex-col items-end leading-tight", className)} role="timer" aria-label={`Son las ${label}. ${detail}`}>
-      <time className="font-mono text-sm tabular-nums text-glow-soft" aria-hidden>
+      <time className="text-sm font-semibold tabular-nums text-ink" aria-hidden>
         {hour}
-        <span className="animate-blink">:</span>
+        :
         {mm}
-        <span className="ml-1 text-[11px]">{suffix}</span>
+        <span className="ml-1 text-xs font-normal text-muted">{suffix}</span>
       </time>
-      <span className={cn("text-[11px]", status.phase === "turno" ? "text-ink-soft" : "text-muted")} aria-hidden>
+      <span className={cn("text-xs", status.phase === "turno" ? "text-ink-soft" : "text-muted")} aria-hidden>
         {detail}
       </span>
     </div>

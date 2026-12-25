@@ -20,7 +20,7 @@ function Section({ id, title, description, children }: { id: string; title: stri
   return (
     <Panel as="section">
       <div id={id} className="scroll-mt-24">
-        <h2 className="font-display text-xl font-semibold text-ink">{title}</h2>
+        <h2 className=" text-xl font-semibold text-ink">{title}</h2>
         {description && <p className="mt-1 text-sm text-muted">{description}</p>}
         <div className="mt-4">{children}</div>
       </div>
@@ -40,11 +40,11 @@ export function SettingsScreen() {
           ["#ipc", "IPC (DANE)"],
           ["#empresa", "Datos legales"],
         ].map(([href, label]) => (
-          <a key={href} href={href} className="rounded-lg border border-line px-3 py-1.5 text-ink-soft hover:border-glow/60 hover:text-ink">
+          <a key={href} href={href} className="rounded-lg border border-line px-3 py-1.5 text-ink-soft hover:border-line-strong hover:text-ink">
             {label}
           </a>
         ))}
-        <Link href="/admin/maquinas" className="rounded-lg border border-line px-3 py-1.5 text-ink-soft hover:border-glow/60 hover:text-ink">
+        <Link href="/admin/maquinas" className="rounded-lg border border-line px-3 py-1.5 text-ink-soft hover:border-line-strong hover:text-ink">
           Máquinas →
         </Link>
       </nav>
@@ -74,12 +74,12 @@ function WorkshopSection() {
         <Field label="Zona horaria" hint="Colombia: America/Bogota">
           {(id, d) => <Input id={id} aria-describedby={d} value={timezone} onChange={(e) => setTimezone(e.target.value)} />}
         </Field>
-        <label className="flex items-start gap-3 rounded-xl border border-line bg-night/50 p-3 text-sm text-ink-soft sm:col-span-2">
-          <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-glow)]" />
+        <label className="flex items-start gap-3 rounded-xl border border-line bg-night p-3 text-sm text-ink-soft sm:col-span-2">
+          <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-accent)]" />
           Permitir que las personas pidan cuenta desde la página de inicio (quedan pendientes hasta que las apruebes).
         </label>
-        <label className="flex items-start gap-3 rounded-xl border border-line bg-night/50 p-3 text-sm text-ink-soft sm:col-span-2">
-          <input type="checkbox" checked={staffLogin} onChange={(e) => setStaffLogin(e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-glow)]" />
+        <label className="flex items-start gap-3 rounded-xl border border-line bg-night p-3 text-sm text-ink-soft sm:col-span-2">
+          <input type="checkbox" checked={staffLogin} onChange={(e) => setStaffLogin(e.target.checked)} className="mt-0.5 size-5 accent-[var(--color-accent)]" />
           Los operarios pueden iniciar sesión (apagado: solo entran gerencia, administración, coordinación y asistencia; los operarios ven su cola en el tablero sin sesión).
         </label>
         <Field label="Código del taller (opcional)" hint={s.hasRegistrationCode ? "Hay un código activo. Escribe uno nuevo para cambiarlo, o deja vacío y guarda con «Quitar código»." : "Si lo defines, se pide al crear cuenta."}>
@@ -194,7 +194,7 @@ function ScheduleSection() {
     >
       <div className="flex flex-col gap-3">
         {schedule.map((shifts, day) => (
-          <div key={day} className="flex flex-col gap-2 rounded-xl border border-line bg-night/40 p-3 sm:flex-row sm:items-center">
+          <div key={day} className="flex flex-col gap-2 rounded-xl border border-line bg-night p-3 sm:flex-row sm:items-center">
             <div className="flex w-full items-center justify-between sm:w-28 sm:flex-col sm:items-start">
               <span className="font-semibold text-ink">{WEEKDAY_LABEL[day + 1]}</span>
               <span className="tabular text-xs text-muted">{shifts.length ? hoursLabel(shiftsMinutes(shifts)) : "No se trabaja"}</span>
@@ -246,8 +246,8 @@ function ScheduleSection() {
           {total > 42 && " · supera la jornada máxima legal de 42 h (Ley 2101 de 2021, desde julio de 2026)."}
         </p>
         {invalid && <p className="text-sm text-blocked">Revisa los turnos: cada uno debe terminar después de empezar y no cruzarse con el anterior.</p>}
-        <label className="flex items-center gap-3 rounded-xl border border-line bg-night/50 p-3 text-sm text-ink-soft">
-          <input type="checkbox" checked={skipHolidays} onChange={(e) => setSkipHolidays(e.target.checked)} className="size-5 accent-[var(--color-glow)]" />
+        <label className="flex items-center gap-3 rounded-xl border border-line bg-night p-3 text-sm text-ink-soft">
+          <input type="checkbox" checked={skipHolidays} onChange={(e) => setSkipHolidays(e.target.checked)} className="size-5 accent-[var(--color-accent)]" />
           Los festivos de Colombia (Ley Emiliani) no se trabajan: no cuentan en la capacidad y lo trabajado ese día es extra festiva.
         </label>
         <Button
@@ -302,7 +302,7 @@ function IpcSection() {
         <>
           Índice de precios al consumidor, serie con base diciembre de 2018 = 100. Se usa para llevar precios antiguos a pesos de hoy: valor × IPC actual / IPC del mes. Descárgalo
           de{" "}
-          <a href="https://www.dane.gov.co/index.php/estadisticas-por-tema/precios-y-costos/indice-de-precios-al-consumidor-ipc" target="_blank" rel="noopener noreferrer" className="font-semibold text-glow hover:underline">
+          <a href="https://www.dane.gov.co/index.php/estadisticas-por-tema/precios-y-costos/indice-de-precios-al-consumidor-ipc" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent hover:underline">
             dane.gov.co
           </a>{" "}
           (anexo «Índices – series de empalme») y pégalo aquí.
@@ -477,7 +477,7 @@ function LegalSection() {
         >
           Publicar nueva versión de la política
         </Button>
-        <Link href="/legal" target="_blank" className="inline-flex h-11 items-center px-2 text-sm font-semibold text-glow hover:underline">
+        <Link href="/legal" target="_blank" className="inline-flex h-11 items-center px-2 text-sm font-semibold text-accent hover:underline">
           Ver centro legal
         </Link>
       </div>

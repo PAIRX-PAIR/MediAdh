@@ -56,7 +56,7 @@ export function OperatorAccess() {
     if (state.status !== "pendiente") return;
     // The QR opens the approval page directly, even from a phone's normal camera app.
     const url = `${window.location.origin}/admin/dispositivos?codigo=${state.code}`;
-    QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#030812", light: "#ffffff" } })
+    QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#000000", light: "#ffffff" } })
       .then(setQr)
       .catch(() => setQr(null));
   }, [state]);
@@ -104,15 +104,15 @@ export function OperatorAccess() {
 
   const secondsLeft = state.status === "pendiente" ? Math.max(0, Math.round((Date.parse(state.expiresAt) - now) / 1000)) : 0;
   return (
-    <main id="contenido" className="hud-grid-bg flex min-h-dvh flex-col items-center justify-center gap-5 px-4 py-8 text-center">
+    <main id="contenido" className="flex min-h-dvh flex-col items-center justify-center gap-5 px-4 py-8 text-center">
       <BrandMark className="size-12" />
-      <h1 className="font-display text-2xl font-bold text-ink">Soy operario</h1>
+      <h1 className=" text-2xl font-semibold text-ink">Soy operario</h1>
       {state.status === "cargando" && <Spinner label="Revisando este celular" />}
 
       {state.status === "pendiente" && (
         <section className="flex w-full max-w-sm flex-col items-center gap-4" aria-live="polite">
           <p className="text-ink-soft">Muéstrale este código al coordinador o al administrador para que lo escanee.</p>
-          <div className="rounded-2xl bg-white p-3 shadow-glow">
+          <div className="rounded-2xl bg-white p-3 ">
             {qr ? (
               // eslint-disable-next-line @next/next/no-img-element -- local SVG data URI, no network image
               <img src={`data:image/svg+xml;utf8,${encodeURIComponent(qr)}`} alt={`Código QR para autorizar este celular: ${pretty(state.code)}`} className="size-64" />

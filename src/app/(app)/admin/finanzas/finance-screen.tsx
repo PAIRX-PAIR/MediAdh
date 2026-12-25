@@ -1,5 +1,6 @@
 "use client";
 
+import { plural } from "@/lib/domain/plural";
 import { AlertTriangle, ChevronLeft, ChevronRight, Flag, Plus, Save, Target, Trash2, Trophy } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -106,15 +107,15 @@ export function FinanceScreen() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile
           label="Ventas del mes"
           value={formatCop(report.sales)}
-          hint={`${report.orders.length} entregado(s)${report.salesWithoutInvoice > 0 ? ` · ${formatCop(report.salesWithoutInvoice)} sin factura` : ""}${report.pendingCount ? ` · ${formatCop(report.pendingSales)} por entregar` : ""}`}
-          tone="glow"
+          hint={`${plural(report.orders.length, "entregado", "entregados")}${report.salesWithoutInvoice > 0 ? ` · ${formatCop(report.salesWithoutInvoice)} sin factura` : ""}${report.pendingCount ? ` · ${formatCop(report.pendingSales)} por entregar` : ""}`}
+          tone="accent"
         />
         <StatTile label="Insumos" value={formatCop(report.supplies)} />
-        <StatTile label="Nómina (2 quincenas)" value={formatCop(payroll)} hint={report.employerCostPct > 0 ? `incluye carga prestacional ${report.employerCostPct} %` : "sin carga prestacional"} />
+        <StatTile label="Nómina (2 quincenas)" value={formatCop(payroll)} hint={report.employerCostPct > 0 ? `incluye carga prestacional ${report.employerCostPct.toLocaleString("es-CO")} %` : "sin carga prestacional"} />
         <StatTile
           label={report.projected ? "Ganancia (proyectada)" : "Ganancia"}
           value={formatCop(report.profit)}
@@ -127,7 +128,7 @@ export function FinanceScreen() {
         <div className="flex flex-col gap-2">
           {report.withoutPrice > 0 && (
             <p className="flex items-start gap-2 rounded-xl border border-pending/40 bg-pending/10 p-3 text-sm text-pending">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden /> {report.withoutPrice} trabajo(s) entregado(s) sin precio: no suman a las ventas.
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden /> {plural(report.withoutPrice, "trabajo entregado", "trabajos entregados")} sin precio: no {report.withoutPrice === 1 ? "suma" : "suman"} a las ventas.
             </p>
           )}
           {report.missingSalaries.length > 0 && (
@@ -141,7 +142,7 @@ export function FinanceScreen() {
       <GoalsPanel report={report} onEdit={() => setEditingGoals(true)} />
 
       <Panel>
-        <h2 className="mb-3 font-display text-lg font-semibold text-ink">Del ingreso a la ganancia</h2>
+        <h2 className="mb-3 text-lg font-semibold text-ink">Del ingreso a la ganancia</h2>
         <dl className="tabular flex max-w-xl flex-col gap-1.5 text-sm">
           <Row label="Ventas del mes (trabajos entregados)" value={formatCop(report.sales)} strong />
           {report.salesWithoutInvoice > 0 && (
@@ -149,7 +150,7 @@ export function FinanceScreen() {
           )}
           {report.pendingCount > 0 && (
             <p className="-mt-1 text-xs text-muted">
-              Por entregar este mes: {formatCop(report.pendingSales)} en {report.pendingCount} orden(es). Suman cuando se marquen como entregadas.
+              Por entregar este mes: {formatCop(report.pendingSales)} en {plural(report.pendingCount, "orden", "órdenes")}. Se suma al marcar la entrega.
             </p>
           )}
           <Row label="− Insumos de esos trabajos" value={`− ${formatCop(report.supplies)}`} />
@@ -158,10 +159,10 @@ export function FinanceScreen() {
             label={`− Quincena 2 (${formatDate(q2.from, { day: "numeric" })}–${formatDate(q2.to, { day: "numeric", month: "short" })})${report.q2Projected ? " · proyectada" : ""}`}
             value={`− ${formatCop(report.payrollQ2)}`}
           />
-          <Row label={`− Carga prestacional (${report.employerCostPct} %)`} value={`− ${formatCop(report.employerCost)}`} />
+          <Row label={`− Carga prestacional (${report.employerCostPct.toLocaleString("es-CO")} %)`} value={`− ${formatCop(report.employerCost)}`} />
           <div className="mt-1 flex items-baseline justify-between border-t border-line pt-2">
-            <dt className="font-display font-semibold text-ink">{report.projected ? "Queda al cierre del mes (proyectado)" : "Queda para el taller"}</dt>
-            <dd className={cn("font-display text-2xl font-bold", report.profit >= 0 ? "text-done" : "text-blocked")}>{formatCop(report.profit)}</dd>
+            <dt className=" font-semibold text-ink">{report.projected ? "Queda al cierre del mes (proyectado)" : "Queda para el taller"}</dt>
+            <dd className={cn(" text-2xl font-semibold", report.profit >= 0 ? "text-done" : "text-blocked")}>{formatCop(report.profit)}</dd>
           </div>
         </dl>
         <p className="mt-2 text-xs text-muted">
@@ -172,7 +173,7 @@ export function FinanceScreen() {
       </Panel>
 
       <Panel>
-        <h2 className="mb-1 font-display text-lg font-semibold text-ink">Pago a cada quien</h2>
+        <h2 className="mb-1 text-lg font-semibold text-ink">Pago a cada quien</h2>
         <p className="mb-3 text-sm text-muted">Neto a pagar en cada quincena, lado a lado.</p>
         {report.payroll.length === 0 ? (
           <p className="text-sm text-muted">Sin personas en la nómina.</p>
@@ -206,16 +207,16 @@ export function FinanceScreen() {
                       {formatCop(p.q2.net)}
                       {p.q2.extras > 0 && <span className="block text-xs text-pending">incl. {formatCop(p.q2.extras)} extras</span>}
                     </td>
-                    <td className="tabular px-3 py-2 text-right font-semibold text-glow">{formatCop(p.net)}</td>
+                    <td className="tabular px-3 py-2 text-right font-semibold text-accent">{formatCop(p.net)}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr className="border-t border-line bg-panel/60 font-semibold">
+                <tr className="border-t border-line bg-panel font-semibold">
                   <td className="px-3 py-2 text-ink">Total a pagar</td>
                   <td className="tabular px-3 py-2 text-right text-ink">{formatCop(report.payroll.reduce((s, p) => s + p.q1.net, 0))}</td>
                   <td className="tabular px-3 py-2 text-right text-ink">{formatCop(report.payroll.reduce((s, p) => s + p.q2.net, 0))}</td>
-                  <td className="tabular px-3 py-2 text-right text-glow">{formatCop(report.payroll.reduce((s, p) => s + p.net, 0))}</td>
+                  <td className="tabular px-3 py-2 text-right text-accent">{formatCop(report.payroll.reduce((s, p) => s + p.net, 0))}</td>
                 </tr>
               </tfoot>
             </table>
@@ -224,7 +225,7 @@ export function FinanceScreen() {
       </Panel>
 
       <Panel>
-        <h2 className="mb-3 font-display text-lg font-semibold text-ink">Trabajos entregados en el mes</h2>
+        <h2 className="mb-3 text-lg font-semibold text-ink">Trabajos entregados en el mes</h2>
         {report.orders.length === 0 ? (
           <p className="text-sm text-muted">Ningún trabajo entregado todavía este mes.</p>
         ) : (
@@ -232,7 +233,7 @@ export function FinanceScreen() {
             {report.orders.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                 <span className="min-w-0">
-                  <span className="tabular font-mono font-semibold text-glow">{o.folio}</span> <span className="text-ink">{o.title}</span>
+                  <span className="tabular font-mono font-semibold text-ink">{o.folio}</span> <span className="text-ink">{o.title}</span>
                   <span className="block text-xs text-muted">
                     {o.clientName} · {formatDate(o.deliveredOn, { day: "numeric", month: "short" })}
                     {o.supplies > 0 ? ` · insumos ${formatCop(o.supplies)}` : ""}
@@ -279,8 +280,8 @@ function GoalsPanel({ report, onEdit }: { report: FinanceReport; onEdit: () => v
     <Panel>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
-            <Target className="size-5 text-glow" aria-hidden /> Metas del mes
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
+            <Target className="size-5 text-muted" aria-hidden /> Metas del mes
           </h2>
           <p className="text-sm text-muted">
             Llevas <strong className="text-ink">{formatCop(value)}</strong> en {basisLabel}.{" "}
@@ -299,8 +300,8 @@ function GoalsPanel({ report, onEdit }: { report: FinanceReport; onEdit: () => v
       </div>
       {top > 0 && (
         <div className="relative pb-3 pt-2 sm:pb-12">
-          <div className="h-4 overflow-hidden rounded-full bg-night/80 ring-1 ring-line" role="progressbar" aria-label={`Avance hacia ${millions(top)}`} aria-valuemin={0} aria-valuemax={top} aria-valuenow={Math.max(0, value)}>
-            <div className="h-full rounded-full bg-gradient-to-r from-navy-400 to-glow transition-[width] duration-700" style={{ width: `${progress.ratio * 100}%` }} />
+          <div className="h-4 overflow-hidden rounded-full bg-night ring-1 ring-line" role="progressbar" aria-label={`Avance hacia ${millions(top)}`} aria-valuemin={0} aria-valuemax={top} aria-valuenow={Math.max(0, value)}>
+            <div className="h-full rounded-full bg-accent transition-[width] duration-700" style={{ width: `${progress.ratio * 100}%` }} />
           </div>
           {sorted.map((g) => {
             const left = (g.amount / top) * 100;
@@ -381,7 +382,7 @@ function GoalsModal({
             <Input aria-label="Nombre de la meta" className="min-w-32 flex-1" value={g.label} maxLength={40} onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, label: e.target.value } : r)))} />
             <MoneyInput className="w-40" value={g.amount} allowEmpty={false} onChange={(v) => setRows(rows.map((r, j) => (j === i ? { ...r, amount: v ?? 0 } : r)))} />
             <label className="flex items-center gap-1 text-xs text-ink-soft">
-              <input type="checkbox" checked={g.bonus} onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, bonus: e.target.checked } : r)))} className="size-4 accent-[var(--color-glow)]" />
+              <input type="checkbox" checked={g.bonus} onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, bonus: e.target.checked } : r)))} className="size-4 accent-[var(--color-accent)]" />
               Bonus
             </label>
             <IconButton label="Quitar meta" onClick={() => setRows(rows.filter((_, j) => j !== i))}>

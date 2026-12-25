@@ -12,7 +12,7 @@ test.describe("consola del coordinador", () => {
 
   test("el mando recomienda con qué orden seguir y explica por qué", async ({ page }) => {
     const errors = watchConsole(page);
-    await expect(page.getByRole("heading", { level: 1, name: /Buen(os|as) (días|tardes|noches)/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /^Hoy, / })).toBeVisible();
     // «Sigue con» vive en Producción (el Inicio ya no repite el panel).
     await page.goto("/admin/produccion");
     await expect(page.getByText("Sigue con", { exact: true })).toBeVisible();
@@ -55,6 +55,8 @@ test.describe("consola del coordinador", () => {
   });
 
   test("las cuatro secciones del Taller tienen su pestaña y su pantalla", async ({ page }) => {
+    // Las pestañas son del celular: en escritorio esas secciones ya están en el menú lateral.
+    await page.setViewportSize({ width: 412, height: 915 });
     await page.goto("/admin/programacion");
     const tabs = page.getByRole("navigation", { name: "Secciones del Taller" });
     const sections = [

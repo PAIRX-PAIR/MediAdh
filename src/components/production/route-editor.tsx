@@ -36,9 +36,9 @@ export function RouteEditor({
           const isLocked = it.id ? locked.has(it.id) : false;
           const machine = machines.find((m) => m.id === it.machineId);
           return (
-            <li key={it.id ?? `new-${i}`} className={cn("rounded-xl border border-line bg-night/50 p-3", isLocked && "opacity-70")}>
+            <li key={it.id ?? `new-${i}`} className={cn("rounded-xl border border-line bg-night p-3", isLocked && "opacity-70")}>
               <div className="mb-2 flex items-center justify-between">
-                <span className="hud-label">
+                <span className="eyebrow">
                   Paso {i + 1}
                   {isLocked ? " · terminado" : ""}
                 </span>
@@ -125,7 +125,7 @@ export function SuppliesEditor({ items, onChange }: { items: SupplyInput[]; onCh
   return (
     <div className="flex flex-col gap-2">
       {items.map((it, i) => (
-        <div key={it.id ?? `s-${i}`} className="grid grid-cols-2 gap-2 rounded-xl border border-line bg-night/50 p-3 sm:grid-cols-[1.6fr_1.2fr_6rem_9rem_auto]">
+        <div key={it.id ?? `s-${i}`} className="grid grid-cols-2 gap-2 rounded-xl border border-line bg-night p-3 sm:grid-cols-[1.6fr_1.2fr_6rem_9rem_auto]">
           <Input aria-label="Insumo" placeholder="Insumo o material" className="col-span-2 sm:col-span-1" value={it.description} onChange={(e) => update(i, { description: e.target.value })} />
           <Input aria-label="Proveedor" placeholder="Proveedor" className="col-span-2 sm:col-span-1" value={it.supplier} onChange={(e) => update(i, { supplier: e.target.value })} />
           <NumberInput value={it.quantity} onChange={(v) => update(i, { quantity: v ?? 0 })} />

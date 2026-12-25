@@ -159,16 +159,16 @@ export function AttachmentGallery({
                 href={attachmentUrl(a.id)}
                 target="_blank"
                 rel="noopener"
-                className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-line bg-night/70 p-2 text-center transition-colors hover:border-glow/60"
+                className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-line bg-night p-2 text-center transition-colors hover:border-line-strong"
               >
-                <FileText className="size-8 text-glow" aria-hidden />
+                <FileText className="size-8 text-muted" aria-hidden />
                 <span className="line-clamp-2 break-all text-[11px] text-ink-soft">{a.name}</span>
               </a>
             ) : (
               <button
                 type="button"
                 onClick={() => setViewing(a)}
-                className="block aspect-square w-full overflow-hidden rounded-xl border border-line bg-night/70 transition-colors hover:border-glow/60"
+                className="block aspect-square w-full overflow-hidden rounded-xl border border-line bg-night transition-colors hover:border-line-strong"
                 aria-label={`Ver ${a.name}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- authenticated API image, not optimisable */}
@@ -180,7 +180,7 @@ export function AttachmentGallery({
                 type="button"
                 onClick={() => void remove(a)}
                 aria-label={`Quitar ${a.name}`}
-                className="absolute right-1 top-1 grid size-8 place-items-center rounded-lg bg-abyss/80 text-muted backdrop-blur hover:text-blocked"
+                className="absolute right-1 top-1 grid size-8 place-items-center rounded-lg bg-panel text-muted hover:text-blocked"
               >
                 {removing === a.id ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
               </button>
@@ -194,7 +194,7 @@ export function AttachmentGallery({
             {/* eslint-disable-next-line @next/next/no-img-element -- authenticated API image */}
             <img src={attachmentUrl(viewing.id)} alt={viewing.name} className="max-h-[70dvh] w-full rounded-xl object-contain" />
             <div className={cn("flex flex-wrap gap-2")}>
-              <a href={attachmentUrl(viewing.id, true)} className="text-sm font-semibold text-glow underline-offset-4 hover:underline">
+              <a href={attachmentUrl(viewing.id, true)} className="text-sm font-semibold text-accent underline-offset-4 hover:underline">
                 Descargar
               </a>
             </div>

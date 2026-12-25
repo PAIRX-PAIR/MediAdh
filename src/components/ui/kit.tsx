@@ -22,11 +22,11 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("mb-5 flex flex-wrap items-end justify-between gap-3", className)}>
+    <header className={cn("page-head flex flex-wrap items-end justify-between gap-4", className)}>
       <div className="min-w-0">
-        {eyebrow && <p className="hud-label mb-1">{eyebrow}</p>}
-        <h1 className="text-balance font-display text-2xl font-bold leading-tight text-ink sm:text-3xl">{title}</h1>
-        {description && <div className="mt-1 max-w-2xl text-pretty text-sm text-muted">{description}</div>}
+        {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
+        <h1 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.015em] text-ink sm:text-[28px]">{title}</h1>
+        {description && <div className="mt-1 max-w-[60ch] text-pretty text-[15px] text-muted">{description}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -36,22 +36,22 @@ export function PageHeader({
 export function SectionTitle({ children, action, className }: { children: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cn("mb-3 flex items-center justify-between gap-3", className)}>
-      <h2 className="font-display text-lg font-semibold text-ink">{children}</h2>
+      <h2 className=" text-lg font-semibold text-ink">{children}</h2>
       {action}
     </div>
   );
 }
 
-const TILE_TONE: Record<"glow" | "done" | "pending" | "blocked" | "vacant" | "neutral", string> = {
-  glow: "text-glow",
-  done: "text-done",
+const TILE_TONE: Record<"accent" | "done" | "pending" | "blocked" | "vacant" | "neutral", string> = {
+  accent: "text-ink",
+  done: "text-ink",
   pending: "text-pending",
   blocked: "text-blocked",
   vacant: "text-vacant",
   neutral: "text-ink",
 };
 
-/** Big number with a label: the HUD's basic gauge. */
+/** Una cifra con su nombre. Solo lleva color cuando pide atención. */
 export function StatTile({
   label,
   value,
@@ -68,12 +68,12 @@ export function StatTile({
   className?: string;
 }) {
   return (
-    <div className={cn("hud-panel flex flex-col gap-1 p-4", className)}>
+    <div className={cn("card flex h-full flex-col gap-1 p-4", className)}>
       <div className="flex items-center justify-between gap-2">
-        <span className="hud-label">{label}</span>
-        {icon && <span className={cn("[&>svg]:size-4", TILE_TONE[tone])} aria-hidden>{icon}</span>}
+        <span className="eyebrow">{label}</span>
+        {icon && <span className={"text-faint [&>svg]:size-4"} aria-hidden>{icon}</span>}
       </div>
-      <span className={cn("tabular break-words font-display text-2xl font-bold leading-none sm:text-3xl", TILE_TONE[tone])}>{value}</span>
+      <span className={cn("tabular break-words text-[clamp(1.125rem,5.2vw,1.625rem)] font-semibold leading-tight tracking-[-0.01em]", TILE_TONE[tone])}>{value}</span>
       {hint && <span className="text-xs text-muted">{hint}</span>}
     </div>
   );
@@ -119,7 +119,7 @@ export function Segmented<T extends string>({
       role="tablist"
       aria-label={label}
       onKeyDown={onKey}
-      className={cn("flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-night/70 p-1 [scrollbar-width:none]", className)}
+      className={cn("flex max-w-full gap-1 overflow-x-auto rounded-xl bg-panel-2 p-1 [scrollbar-width:none]", className)}
     >
       {options.map((o) => {
         const active = o.value === value;
@@ -132,13 +132,13 @@ export function Segmented<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={cn(
-              "flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 font-display text-sm font-semibold tracking-wide transition-colors duration-150",
-              active ? "bg-navy-600/70 text-ink shadow-glow" : "text-muted hover:bg-white/5 hover:text-ink",
+              "flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors duration-150",
+              active ? "bg-panel text-ink ring-1 ring-line-strong" : "text-muted hover:text-ink",
             )}
           >
             {o.label}
             {o.count !== undefined && o.count > 0 && (
-              <span className={cn("tabular rounded-full px-1.5 text-xs", active ? "bg-glow/25 text-glow-soft" : "bg-white/10 text-ink-soft")}>{o.count}</span>
+              <span className={cn("tabular text-[13px] font-medium", active ? "text-accent" : "text-faint")}>{o.count}</span>
             )}
           </button>
         );
@@ -279,7 +279,7 @@ export function StarRating({ value, onChange, label }: { value: number | null; o
             onClick={() => value === n && onChange(null)}
             className="peer sr-only"
           />
-          <span className="flex size-11 items-center justify-center rounded-lg peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-glow">
+          <span className="flex size-11 items-center justify-center rounded-lg peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
             <Star className={cn("size-7 transition-colors", value !== null && n <= value ? "fill-pending text-pending" : "text-line-strong")} aria-hidden />
           </span>
           <span className="sr-only">{n} de 5</span>
@@ -298,8 +298,8 @@ export function ChangeLog({ entries, empty = "Sin cambios registrados todavía."
     <ol className="relative flex flex-col gap-4 border-l border-line pl-5">
       {[...entries].reverse().map((e, i) => (
         <li key={`${e.at}-${i}`} className="relative">
-          <span className="absolute -left-[26px] top-1 grid size-3 place-items-center rounded-full border border-glow/60 bg-night" aria-hidden>
-            <span className="size-1.5 rounded-full bg-glow" />
+          <span className="absolute -left-[26px] top-1 grid size-3 place-items-center rounded-full border border-accent/60 bg-night" aria-hidden>
+            <span className="size-1.5 rounded-full bg-accent" />
           </span>
           <p className="text-sm text-ink">
             <span className="font-semibold">{e.actorName ?? "Sistema"}</span> · {e.action}
@@ -331,8 +331,8 @@ export function ChangeLog({ entries, empty = "Sin cambios registrados todavía."
 export function ChangeLogHeading() {
   return (
     <div className="mb-3 flex items-center gap-2">
-      <History className="size-4 text-glow" aria-hidden />
-      <h3 className="font-display font-semibold text-ink">Historial de cambios</h3>
+      <History className="size-4 text-muted" aria-hidden />
+      <h3 className=" font-semibold text-ink">Historial de cambios</h3>
     </div>
   );
 }
@@ -353,10 +353,10 @@ export function KeyValues({ items, className }: { items: Array<[string, ReactNod
 }
 
 /** Thin progress bar with an accessible value. */
-export function Meter({ value, tone = "glow", label, className }: { value: number; tone?: Tone; label: string; className?: string }) {
+export function Meter({ value, tone = "accent", label, className }: { value: number; tone?: Tone; label: string; className?: string }) {
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
   const color: Record<string, string> = {
-    glow: "bg-glow",
+    accent: "bg-accent",
     done: "bg-done",
     pending: "bg-pending",
     blocked: "bg-blocked",
@@ -367,7 +367,7 @@ export function Meter({ value, tone = "glow", label, className }: { value: numbe
   };
   return (
     <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className={cn("h-2 overflow-hidden rounded-full bg-line", className)}>
-      <div className={cn("h-full rounded-full transition-[width] duration-500 ease-[var(--ease-out)]", color[tone] ?? "bg-glow")} style={{ width: `${pct}%` }} />
+      <div className={cn("h-full rounded-full transition-[width] duration-500 ease-[var(--ease-out)]", color[tone] ?? "bg-accent")} style={{ width: `${pct}%` }} />
     </div>
   );
 }

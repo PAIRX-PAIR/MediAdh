@@ -14,25 +14,26 @@ type PriorityFilter = "todas" | MapPriority;
 const ALL = "";
 const NO_OPERATOR = "__sin_operario";
 
-/** Rojo = urgente, amarillo = alta, azul = programado (con tiempo). */
+/** Rojo = urgente, ámbar = alta, gris = programado (con tiempo). Siempre con la palabra al lado. */
 const PRIORITY_CELL: Record<MapPriority, string> = {
-  urgente: "bg-urgent text-white",
-  alta: "bg-pending text-abyss",
-  programado: "bg-navy-500 text-white",
+  urgente: "bg-urgent text-on-alert",
+  alta: "bg-pending/10 text-pending",
+  programado: "bg-panel-2 text-ink-soft",
 };
 const PRIORITY_EDGE: Record<MapPriority, string> = {
-  urgente: "border-l-urgent bg-urgent/10",
-  alta: "border-l-pending bg-pending/10",
-  programado: "border-l-navy-400 bg-navy-500/10",
+  urgente: "border-l-urgent",
+  alta: "border-l-pending",
+  programado: "border-l-line-strong",
 };
+const PRIORITY_DOT: Record<MapPriority, string> = { urgente: "bg-urgent", alta: "bg-pending", programado: "bg-line-strong" };
 const STATUS_CELL: Record<MapStatus, string> = {
-  material: "border-blocked bg-blocked/80 text-white",
+  material: "border-blocked bg-blocked text-on-alert",
   bloqueada: "border-blocked/60 bg-blocked/10 text-blocked",
   en_proceso: "border-progress/50 bg-progress/10 text-progress",
-  en_cola: "border-line-strong bg-white/5 text-ink-soft",
+  en_cola: "border-line-strong bg-hover text-ink-soft",
 };
 
-const shortDate = (d: string | null) => formatDate(d, { day: "numeric", month: "short", year: "2-digit" });
+const shortDate = (d: string | null) => formatDate(d, { day: "numeric", month: "short" });
 
 /**
  * Vista tipo planilla de todo lo que hay en el taller: tarea (paso de cada OT),
@@ -109,7 +110,7 @@ export function TaskMapScreen() {
       <ul className="mb-3 flex flex-wrap gap-3 text-xs text-muted" aria-label="Colores de prioridad">
         {(["urgente", "alta", "programado"] as const).map((p) => (
           <li key={p} className="flex items-center gap-1.5">
-            <span className={cn("size-3 rounded-sm", PRIORITY_CELL[p])} aria-hidden />
+            <span className={cn("size-2.5 rounded-full", PRIORITY_DOT[p])} aria-hidden />
             {MAP_PRIORITY_LABEL[p]}
             {p === "urgente" ? " (o entrega vencida)" : p === "alta" ? " (entrega en 7 días o menos)" : " (con tiempo)"}
           </li>
@@ -123,11 +124,35 @@ export function TaskMapScreen() {
           body={all.length === 0 ? "Cuando registres órdenes con sus procesos, aparecen aquí." : "Cambia la prioridad, el operario o la máquina."}
         />
       ) : (
-        <div className="hud-panel overflow-x-auto p-0">
-          <table className="w-full min-w-[960px] border-collapse text-sm">
+        <>
+        <ul className="flex flex-col gap-3 md:hidden">
+          {rows.map((r) => {
+            const late = r.due !== null && r.due < data.today;
+            return (
+              <li key={r.key}>
+                <Link href={`/admin/ordenes?o=${r.orderId}`} className="card flex flex-col gap-1.5 p-4">
+                  <span className="flex flex-wrap items-center gap-2 text-[13px]">
+                    <span className="font-mono font-semibold text-ink">{r.folio}</span>
+                    <span className={cn("rounded-md px-2 py-0.5 font-medium", PRIORITY_CELL[r.priority])}>{MAP_PRIORITY_LABEL[r.priority]}</span>
+                    <span className={cn("rounded-md border px-2 py-0.5 font-medium", STATUS_CELL[r.status])}>{MAP_STATUS_LABEL[r.status]}</span>
+                  </span>
+                  <span className="font-semibold text-ink">{r.title}</span>
+                  <span className="text-sm text-muted">
+                    {r.machine} · {r.operator ?? "Sin operario"}
+                  </span>
+                  <span className={cn("text-sm", late ? "font-semibold text-urgent" : "text-ink-soft")}>
+                    {r.due ? `${late ? "Venció el" : "Para el"} ${shortDate(r.due)}` : "Sin fecha"}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="card hidden overflow-x-auto p-0 md:block">
+          <table className="w-full min-w-[640px] border-collapse text-sm">
             <caption className="sr-only">Mapa de tareas del taller</caption>
             <thead>
-              <tr className="border-b border-line-strong bg-navy-800/80 text-left font-display text-xs uppercase tracking-wider text-ink-soft">
+              <tr className="border-b border-line-strong bg-panel-2 text-left text-xs text-ink-soft">
                 <th scope="col" className="w-12 px-3 py-2.5 text-center">
                   #
                 </th>
@@ -135,12 +160,12 @@ export function TaskMapScreen() {
                   Tarea
                 </th>
                 <th scope="col" className="px-3 py-2.5">
-                  Mecanizar en
+                  Máquina
                 </th>
                 <th scope="col" className="px-3 py-2.5 text-center">
                   Prioridad
                 </th>
-                <th scope="col" className="px-3 py-2.5">
+                <th scope="col" className="hidden xl:table-cell px-3 py-2.5">
                   Ingreso
                 </th>
                 <th scope="col" className="px-3 py-2.5">
@@ -149,48 +174,48 @@ export function TaskMapScreen() {
                 <th scope="col" className="px-3 py-2.5 text-center">
                   Estado
                 </th>
-                <th scope="col" className="px-3 py-2.5">
-                  Operario
-                </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r, i) => {
                 const late = r.due !== null && r.due < data.today;
                 return (
-                  <tr key={r.key} className="border-b border-line/70 last:border-b-0 hover:bg-white/[0.03]">
+                  <tr key={r.key} className="border-b border-line/70 last:border-b-0 hover:bg-hover">
                     <td className="tabular px-3 py-2 text-center text-muted">{i + 1}</td>
                     <td className={cn("border-l-4 px-3 py-2", PRIORITY_EDGE[r.priority])}>
                       <Link href={`/admin/ordenes?o=${r.orderId}`} className="group block min-w-0">
-                        <span className="font-semibold text-ink group-hover:text-glow">
-                          <span className="font-mono text-xs text-glow">{r.folio}</span> · {r.title}
+                        <span className="font-semibold text-ink group-hover:text-accent">
+                          <span className="font-mono text-xs text-ink">{r.folio}</span> · {r.title}
                         </span>
                         {(r.detail || r.clientName) && (
-                          <span className="block truncate text-xs text-muted">{[r.detail, r.clientName].filter(Boolean).join(" · ")}</span>
+                          <span className="line-clamp-2 text-xs text-muted">{[r.detail, r.clientName].filter(Boolean).join(" · ")}</span>
                         )}
                       </Link>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2 text-ink-soft">{r.machine}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-ink-soft">
+                      {r.machine}
+                      <span className="block text-[13px] text-muted">{r.operator ?? "Sin asignar"}</span>
+                    </td>
                     <td className="px-3 py-2 text-center">
-                      <span className={cn("inline-block min-w-24 rounded-md px-2 py-1 font-display text-xs font-semibold uppercase tracking-wider", PRIORITY_CELL[r.priority])}>
+                      <span className={cn("inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] font-semibold", PRIORITY_CELL[r.priority])}>
                         {MAP_PRIORITY_LABEL[r.priority]}
                       </span>
                     </td>
-                    <td className="tabular whitespace-nowrap px-3 py-2 text-ink-soft">{shortDate(r.received)}</td>
+                    <td className="tabular hidden whitespace-nowrap px-3 py-2 text-ink-soft xl:table-cell">{shortDate(r.received)}</td>
                     <td className={cn("tabular whitespace-nowrap px-3 py-2", late ? "font-semibold text-urgent" : "text-ink-soft")}>
                       {shortDate(r.due)}
                       {late && <span className="sr-only"> (vencida)</span>}
                     </td>
                     <td className="px-3 py-2 text-center">
-                      <span className={cn("inline-block min-w-28 rounded-md border px-2 py-1 text-xs font-semibold", STATUS_CELL[r.status])}>{MAP_STATUS_LABEL[r.status]}</span>
+                      <span className={cn("inline-block whitespace-nowrap rounded-md border px-2 py-0.5 text-[13px] font-semibold", STATUS_CELL[r.status])}>{MAP_STATUS_LABEL[r.status]}</span>
                     </td>
-                    <td className={cn("whitespace-nowrap px-3 py-2", r.operator ? "text-ink" : "italic text-faint")}>{r.operator ?? "Sin asignar"}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
+        </>
       )}
     </>
   );

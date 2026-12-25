@@ -64,7 +64,7 @@ export function PayEditorModal({ userId, name, onClose, onSaved }: { userId: str
             </div>
             <AdjustmentsEditor userId={userId} report={report} onChanged={reload} />
             {line && (
-              <dl className="tabular flex flex-col gap-1 rounded-xl border border-line bg-night/40 p-3 text-sm">
+              <dl className="tabular flex flex-col gap-1 rounded-xl border border-line bg-night p-3 text-sm">
                 <Row label={`Básico (${line.paidDays} días)`} value={formatCop(line.basic)} />
                 <Row label="Horas extra" value={formatCop(line.extrasTotal)} />
                 <Row label="Auxilio de transporte" value={formatCop(line.transport)} />
@@ -73,7 +73,7 @@ export function PayEditorModal({ userId, name, onClose, onSaved }: { userId: str
                 <Row label="Seguridad social (asumida por SMI, no se descuenta)" value={formatCop(line.employerCost)} />
                 <div className="mt-1 flex justify-between border-t border-line pt-1 font-semibold">
                   <dt className="text-ink">Neto a pagar (pago {formatDate(report.quincena.payDate, { day: "numeric", month: "short" })})</dt>
-                  <dd className="text-glow">{formatCop(line.net)}</dd>
+                  <dd className="text-accent">{formatCop(line.net)}</dd>
                 </div>
               </dl>
             )}
@@ -81,11 +81,11 @@ export function PayEditorModal({ userId, name, onClose, onSaved }: { userId: str
 
           <p className="text-xs text-muted">
             Recargos de horas extra, salud, pensión y valor del auxilio:{" "}
-            <Link href="/admin/nomina" className="font-semibold text-glow hover:underline">
+            <Link href="/admin/nomina" className="font-semibold text-accent hover:underline">
               Nómina → Reglas
             </Link>
             . Carga prestacional y metas:{" "}
-            <Link href="/admin/finanzas" className="font-semibold text-glow hover:underline">
+            <Link href="/admin/finanzas" className="font-semibold text-accent hover:underline">
               Ganancias
             </Link>
             .
@@ -110,14 +110,14 @@ function SalaryForm({ userId, salary, transport, onSaved }: { userId: string; sa
   const [allowance, setAllowance] = useState(transport);
   const { run, busy } = useAction();
   return (
-    <section aria-labelledby="sueldo-title" className="rounded-xl border border-line bg-night/40 p-3">
+    <section aria-labelledby="sueldo-title" className="rounded-xl border border-line bg-night p-3">
       <h3 id="sueldo-title" className="mb-2 font-semibold text-ink">
         Sueldo
       </h3>
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Sueldo mensual">{(id) => <MoneyInput id={id} value={value} onChange={setValue} />}</Field>
         <label className="flex h-11 items-center gap-2 text-sm text-ink-soft">
-          <input type="checkbox" checked={allowance} onChange={(e) => setAllowance(e.target.checked)} className="size-5 accent-[var(--color-glow)]" />
+          <input type="checkbox" checked={allowance} onChange={(e) => setAllowance(e.target.checked)} className="size-5 accent-[var(--color-accent)]" />
           Recibe auxilio de transporte
         </label>
         <Button

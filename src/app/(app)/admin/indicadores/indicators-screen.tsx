@@ -74,7 +74,7 @@ export function IndicatorsScreen() {
         ]}
         className="self-start"
       />
-      {error && <p className="rounded-xl border border-blocked/40 bg-blocked/10 p-3 text-sm text-[#ffb3b8]">{error}</p>}
+      {error && <p className="rounded-xl border border-blocked/40 bg-blocked/10 p-3 text-sm text-blocked">{error}</p>}
       {!data ? <Spinner label="Cargando indicadores" /> : <Dashboard data={data} stale={loading} />}
     </div>
   );
@@ -112,15 +112,15 @@ function Dashboard({ data, stale }: { data: Indicators; stale: boolean }) {
 
   return (
     <div className={cn("flex flex-col gap-6 transition-opacity", stale && "opacity-60")}>
-      <Panel corners className="grid gap-6 lg:grid-cols-[16rem_1fr]">
+      <Panel className="grid gap-6 lg:grid-cols-[16rem_1fr]">
         <div className="flex flex-col justify-center">
-          <p className="hud-label">Índice de gestión de producción</p>
-          <p className={cn("font-display text-7xl font-bold leading-none", scoreTone)}>{index.score ?? "—"}</p>
+          <p className="eyebrow">Índice de gestión de producción</p>
+          <p className={cn(" text-7xl font-semibold leading-none", scoreTone)}>{index.score ?? "—"}</p>
           <p className="mt-1 text-sm text-muted">de 100 · {monthLong(months[0]!)} a {monthLong(months[months.length - 1]!)}</p>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2">
           {index.parts.map((part) => (
-            <li key={part.label} className="rounded-xl border border-line bg-night/50 p-3">
+            <li key={part.label} className="rounded-xl border border-line bg-night p-3">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-sm font-semibold text-ink">{part.label}</span>
                 <span className="tabular text-xs text-muted">peso {part.weight}</span>
@@ -140,8 +140,8 @@ function Dashboard({ data, stale }: { data: Indicators; stale: boolean }) {
       </Panel>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <StatTile label="Entregas a tiempo" value={pct(p.compliance)} tone="glow" hint={<Sparkline values={m.map((x) => x.compliance)} />} />
-        <StatTile label="Satisfacción" value={p.satisfaction ?? "—"} tone="pending" hint={<Sparkline values={m.map((x) => x.satisfaction)} />} />
+        <StatTile label="Entregas a tiempo" value={pct(p.compliance)} tone="accent" hint={<Sparkline values={m.map((x) => x.compliance)} />} />
+        <StatTile label="Satisfacción" value={p.satisfaction?.toLocaleString("es-CO") ?? "—"} tone="pending" hint={<Sparkline values={m.map((x) => x.satisfaction)} />} />
         <StatTile label="Garantías" value={p.warranties} tone={p.warranties ? "blocked" : "done"} hint={`${p.returns} devoluciones`} />
         <StatTile label="Incumplimientos" value={p.breaches} tone={p.breaches ? "blocked" : "done"} hint="Tarde o sin entregar" />
         <StatTile label="Uso de capacidad" value={pct(p.utilization)} hint={`${Math.round(p.hoursWorked)} de ${Math.round(p.capacityHours)} h`} />
@@ -161,7 +161,7 @@ function Dashboard({ data, stale }: { data: Indicators; stale: boolean }) {
           subtitle="Promedio de 1 a 5 de los trabajos entregados en el mes."
           table={{ columns: ["Mes", "Promedio", "Calificaciones"], rows: m.map((x) => [monthLong(x.month), x.satisfaction ?? "—", x.satisfactionCount]) }}
         >
-          <LineChart ariaLabel="Satisfacción mensual" min={1} max={5} format={(v) => v.toFixed(1)} points={m.map((x) => ({ key: x.month, label: monthLabel(x.month), value: x.satisfaction }))} />
+          <LineChart ariaLabel="Satisfacción mensual" min={1} max={5} format={(v) => v.toLocaleString("es-CO", { maximumFractionDigits: 1 })} points={m.map((x) => ({ key: x.month, label: monthLabel(x.month), value: x.satisfaction }))} />
         </ChartFrame>
         <ChartFrame
           title="Garantías y devoluciones"
@@ -244,7 +244,7 @@ function Dashboard({ data, stale }: { data: Indicators; stale: boolean }) {
                   onClick={() => setMachineId(machineId === x.id ? null : x.id)}
                   className={cn(
                     "h-9 rounded-lg border px-2.5 text-xs font-semibold transition-colors",
-                    machineId === x.id ? "border-glow bg-navy-700/60 text-ink" : "border-line text-ink-soft hover:border-glow/60",
+                    machineId === x.id ? "border-accent bg-panel-2 text-ink" : "border-line text-ink-soft hover:border-line-strong",
                   )}
                 >
                   {x.name}

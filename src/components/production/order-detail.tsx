@@ -161,7 +161,7 @@ export function OrderDetailModal({ orderId, onClose, onEdit, initialTab = "resum
       {(s === "cancelada" || data.me.scope === "total") && (
         <Button
           size="sm"
-          variant="danger"
+          variant="ghost" className="text-urgent hover:text-urgent"
           icon={<Trash2 className="size-4" />}
           onClick={async () => {
             const body =
@@ -201,12 +201,12 @@ export function OrderDetailModal({ orderId, onClose, onEdit, initialTab = "resum
       <div className="flex flex-col gap-4">
         {actions}
         {closeAt && (
-          <p className="rounded-xl border border-glow/30 bg-glow/5 px-3.5 py-2.5 text-sm text-glow-soft">
+          <p className="rounded-xl border border-accent/30 bg-accent/5 px-3.5 py-2.5 text-sm text-accent">
             Entregada {formatDateTime(order.deliveredAt)}. Si no hay reclamos, el servicio se cierra solo el {formatDateTime(new Date(closeAt).toISOString())} y aparecerá FACTURAR.
           </p>
         )}
         {openClaims.map((c) => (
-          <p key={c.id} className="rounded-xl border border-blocked/40 bg-blocked/10 px-3.5 py-2.5 text-sm text-[#ffb3b8]">
+          <p key={c.id} className="rounded-xl border border-blocked/40 bg-blocked/10 px-3.5 py-2.5 text-sm text-blocked">
             <strong>{CLAIM_KIND_LABEL[c.kind]}</strong> · {formatDateTime(c.at)}: {c.description}
           </p>
         ))}
@@ -278,7 +278,7 @@ export function OrderDetailModal({ orderId, onClose, onEdit, initialTab = "resum
               const position = data.positions.find((p) => p.id === w.positionId);
               const task = data.tasks.find((t) => t.id === w.taskId);
               return (
-                <li key={w.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line bg-night/50 p-3">
+                <li key={w.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line bg-night p-3">
                   <span className="tabular w-6 font-mono text-sm text-faint">{i + 1}</span>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-ink">
@@ -317,7 +317,7 @@ export function OrderDetailModal({ orderId, onClose, onEdit, initialTab = "resum
             ).map(([kind, label, ids, camera]) => (
               <section key={kind}>
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="font-display font-semibold text-ink">{label}</h3>
+                  <h3 className=" font-semibold text-ink">{label}</h3>
                   <div className="flex gap-2">
                     {camera && <AttachmentUploader kind={kind} orderId={order.id} camera onUploaded={() => undefined} />}
                     <AttachmentUploader kind={kind} orderId={order.id} onUploaded={() => undefined} label={kind === "plano" ? "Adjuntar plano o PDF" : "Subir fotos"} />
@@ -426,7 +426,7 @@ function DeliverSheet({
         </Field>
         {!invoiced && (
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 text-sm">
-            <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--color-glow)]" checked={noInvoice} onChange={(e) => setNoInvoice(e.target.checked)} />
+            <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" checked={noInvoice} onChange={(e) => setNoInvoice(e.target.checked)} />
             <span>
               <span className="font-semibold text-ink">Este trabajo va sin factura</span>
               <span className="block text-muted">El ingreso se guarda igual en Ganancias, pero no se pide facturar.</span>

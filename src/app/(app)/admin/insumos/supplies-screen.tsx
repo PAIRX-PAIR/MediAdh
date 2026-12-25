@@ -179,7 +179,7 @@ export function SuppliesScreen() {
           ))}
         </Select>
         <label className="flex items-center gap-2 text-sm text-ink-soft">
-          <input type="checkbox" className="size-4 accent-[var(--color-glow)]" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
+          <input type="checkbox" className="size-4 accent-[var(--color-accent)]" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
           Ver también los conseguidos
         </label>
         <div className="relative lg:ml-auto lg:w-64">
@@ -198,9 +198,9 @@ export function SuppliesScreen() {
       ) : view === "agrupado" ? (
         <ul className="flex flex-col gap-3">
           {groups.map((g) => (
-            <li key={g.key} className="rounded-2xl border border-line bg-panel/60 p-3.5">
+            <li key={g.key} className="rounded-2xl border border-line bg-panel p-3.5">
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-display text-lg font-semibold text-ink">{g.name}</h3>
+                <h3 className=" text-lg font-semibold text-ink">{g.name}</h3>
                 <p className="tabular text-sm text-ink-soft">
                   Total requerido: <strong className="text-ink">{formatQuantity(g.total, g.unit)}</strong> · {g.rows.length} {g.rows.length === 1 ? "pedido" : "pedidos"}
                 </p>
@@ -240,7 +240,7 @@ export function SuppliesScreen() {
                   <td className="tabular px-3">{formatQuantity(r.supply.quantity, r.supply.unit)}</td>
                   <td className="px-3">
                     {r.orderId ? (
-                      <button type="button" className="text-left text-glow hover:underline" onClick={() => setOpen(r.orderId)}>
+                      <button type="button" className="text-left text-accent hover:underline" onClick={() => setOpen(r.orderId)}>
                         {r.folio} · {r.orderTitle}
                       </button>
                     ) : (

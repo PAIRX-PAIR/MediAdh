@@ -6,8 +6,7 @@ test.describe("páginas públicas", () => {
     const errors = watchConsole(page);
     await page.goto("/");
     await expect(page).toHaveTitle("Procesos productivos S.M.I.");
-    await expect(page.getByRole("heading", { level: 1, name: /Procesos productivos/ })).toBeVisible();
-    // Story titles keep their spaces (words are animated one by one).
+    await expect(page.getByRole("heading", { level: 1, name: "Cada pieza, medida del ingreso a la factura" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 3, name: "Cada pieza entra con folio, fotos y estado" })).toBeAttached();
     await page.getByRole("link", { name: "Iniciar sesión" }).first().click();
     await expect(page).toHaveURL(/acceso=1/);
@@ -31,7 +30,7 @@ test.describe("páginas públicas", () => {
 
   test("las páginas legales cargan", async ({ page }) => {
     for (const [path, title] of [
-      ["/legal", "Todo lo legal, en claro."],
+      ["/legal", "Todo lo legal, en claro"],
       ["/legal/datos", "Política de tratamiento de datos personales."],
       ["/legal/terminos", "Términos de uso."],
       ["/legal/cookies", "Cookies y almacenamiento."],

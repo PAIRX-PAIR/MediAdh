@@ -123,11 +123,11 @@ export const ATTACHMENT_KIND_LABEL: Record<AttachmentKind, string> = {
 };
 
 /** Chip tone per work-order status (see Chip in components/ui). */
-export const ORDER_STATUS_TONE: Record<OrderStatus, "neutral" | "progress" | "done" | "glow" | "pending" | "blocked" | "vacant"> = {
+export const ORDER_STATUS_TONE: Record<OrderStatus, "neutral" | "progress" | "done" | "pending" | "blocked" | "vacant"> = {
   recibida: "neutral",
   en_proceso: "progress",
   terminada: "done",
-  entregada: "glow",
+  entregada: "neutral",
   cerrada: "neutral",
   garantia: "blocked",
   cancelada: "vacant",

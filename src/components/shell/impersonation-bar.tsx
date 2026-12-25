@@ -28,7 +28,7 @@ export function ImpersonationBar() {
   };
 
   return (
-    <div role="status" className="relative z-50 border-b border-pending/60 bg-pending text-abyss">
+    <div role="status" className="relative z-50 border-b border-transparent bg-pending text-on-alert">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm sm:px-5 lg:px-8">
         <Eye className="size-4 shrink-0" aria-hidden />
         <p className="min-w-0 flex-1">
@@ -40,7 +40,7 @@ export function ImpersonationBar() {
           type="button"
           onClick={back}
           disabled={busy}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-abyss px-3 font-display text-sm font-semibold text-ink disabled:opacity-60"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-panel px-3 text-sm font-semibold text-ink disabled:opacity-60"
         >
           <Undo2 className="size-4" aria-hidden />
           {busy ? "Volviendo…" : `Volver a ${actor.displayName}`}

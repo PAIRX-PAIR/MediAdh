@@ -154,7 +154,7 @@ function LoginForm({ info }: { info: PublicInfo }) {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+    <form method="post" onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <Field label="Usuario">
         {(id, d) => (
           <Input
@@ -173,7 +173,7 @@ function LoginForm({ info }: { info: PublicInfo }) {
       </Field>
       <Field label="Contraseña">{(id, d) => <PasswordInput id={id} describedBy={d} value={password} onChange={setPassword} autoComplete="current-password" />}</Field>
       {error && (
-        <p role="alert" className="rounded-xl border border-blocked/40 bg-blocked/10 px-3.5 py-2.5 text-sm text-[#ffb3b8]">
+        <p role="alert" className="rounded-xl border border-blocked/40 bg-blocked/10 px-3.5 py-2.5 text-sm text-blocked">
           {error}
         </p>
       )}
@@ -181,8 +181,8 @@ function LoginForm({ info }: { info: PublicInfo }) {
         Entrar
       </Button>
       {info.demo && (
-        <div className="rounded-xl border border-vacant/40 bg-vacant/10 p-3 text-sm">
-          <p className="mb-2 font-semibold text-vacant">Demostración con datos ficticios</p>
+        <div className="rounded-xl border border-line bg-panel-2 p-3 text-sm">
+          <p className="mb-2 font-semibold text-ink">Demostración con datos ficticios</p>
           <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
@@ -196,7 +196,7 @@ function LoginForm({ info }: { info: PublicInfo }) {
             </Button>
             <a
               href={info.demo.board}
-              className="inline-flex h-9 items-center rounded-lg border border-line px-3 text-sm font-semibold text-ink-soft hover:border-glow/60 hover:text-ink"
+              className="inline-flex h-9 items-center rounded-lg border border-line px-3 text-sm font-semibold text-ink-soft hover:border-line-strong hover:text-ink"
             >
               Ver tablero de operarios
             </a>
@@ -206,7 +206,7 @@ function LoginForm({ info }: { info: PublicInfo }) {
       {info.needsSetup && (
         <p className="text-center text-sm text-muted">
           ¿Primera vez?{" "}
-          <Link href="/setup" className="font-semibold text-glow underline-offset-4 hover:underline">
+          <Link href="/setup" className="font-semibold text-accent underline-offset-4 hover:underline">
             Crea el administrador inicial
           </Link>
         </p>
@@ -244,14 +244,14 @@ function RegisterForm({ info, onDone }: { info: PublicInfo; onDone: () => void }
     .replace(/[^a-z0-9.]/g, "");
 
   if (!info.registrationOpen) {
-    return <p className="rounded-xl border border-line bg-white/5 p-4 text-sm text-ink-soft">El registro de nuevas cuentas está cerrado. Pide al coordinador que te cree la cuenta.</p>;
+    return <p className="rounded-xl border border-line bg-hover p-4 text-sm text-ink-soft">El registro de nuevas cuentas está cerrado. Pide al coordinador que te cree la cuenta.</p>;
   }
 
   if (done) {
     return (
       <motion.div initial={{ opacity: 0, transform: "translateY(8px)" }} animate={{ opacity: 1, transform: "translateY(0px)" }} className="flex flex-col items-center gap-3 py-4 text-center">
         <CheckCircle2 className="size-12 text-done" aria-hidden />
-        <p className="font-display text-lg font-semibold text-ink">Solicitud enviada</p>
+        <p className=" text-lg font-semibold text-ink">Solicitud enviada</p>
         <p className="text-sm text-ink-soft">{done}</p>
         <Button variant="secondary" onClick={onDone}>
           Ir a iniciar sesión
@@ -347,23 +347,23 @@ function RegisterForm({ info, onDone }: { info: PublicInfo; onDone: () => void }
           <input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => set("website", e.target.value)} />
         </label>
       </div>
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-night/60 p-3.5">
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-night p-3.5">
         <input
           type="checkbox"
           checked={form.consent}
           onChange={(e) => set("consent", e.target.checked)}
-          className="mt-0.5 size-5 shrink-0 accent-[var(--color-glow)]"
+          className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]"
         />
         <span className="text-sm text-ink-soft">
           Autorizo a {info.legal.companyName || info.workshopName} a tratar mis datos personales para gestionar mi trabajo en el taller, según la{" "}
-          <Link href="/legal/datos" target="_blank" className="font-semibold text-glow underline-offset-4 hover:underline">
+          <Link href="/legal/datos" target="_blank" className="font-semibold text-accent underline-offset-4 hover:underline">
             política de tratamiento de datos
           </Link>{" "}
           (Ley 1581 de 2012).
         </span>
       </label>
       {error && (
-        <p role="alert" className="rounded-xl border border-blocked/40 bg-blocked/10 px-3.5 py-2.5 text-sm text-[#ffb3b8]">
+        <p role="alert" className="rounded-xl border border-blocked/40 bg-blocked/10 px-3.5 py-2.5 text-sm text-blocked">
           {error}
         </p>
       )}

@@ -16,7 +16,7 @@ export function RequestMaterialBar() {
   const [done, setDone] = useState<string | null>(null);
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-line bg-night/95 p-3 backdrop-blur safe-bottom">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-line bg-night p-3 safe-bottom">
         <Button variant="secondary" size="lg" className="shrink-0" icon={<ClipboardCheck className="size-5" />} onClick={() => setCheckin(true)} aria-label="Avance del turno">
           Avance
         </Button>
@@ -81,7 +81,7 @@ function RequestForm({ onClose, onSent }: { onClose: () => void; onSent: (folio:
         <Field label="Cantidad" hint="Opcional">{(id) => <Input id={id} maxLength={80} placeholder="Ej: 4 unidades" value={quantity} onChange={(e) => setQuantity(e.target.value)} />}</Field>
         <Field label="Nota" hint="Opcional">{(id) => <Textarea id={id} rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
         <label className="flex items-center gap-2 text-sm text-ink-soft">
-          <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} className="size-5 accent-[var(--color-glow)]" />
+          <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} className="size-5 accent-[var(--color-accent)]" />
           Es urgente (la máquina está parada)
         </label>
         {error && <p role="alert" className="text-sm text-blocked">{error}</p>}

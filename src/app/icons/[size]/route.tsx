@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 /**
  * App icons generated from code (no binary files in the repo): the gear-and-chuck
- * emblem on navy. "maskable" keeps the emblem inside Android's safe zone.
+ * emblem on graphite. "maskable" keeps the emblem inside Android's safe zone.
  */
 const SIZES: Record<string, { px: number; maskable: boolean }> = {
   "96": { px: 96, maskable: false },
@@ -17,14 +17,13 @@ function Emblem({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64">
       {teeth.map((deg) => (
-        <rect key={deg} x="29" y="3" width="6" height="9" rx="1.5" fill="#4a7fd6" transform={`rotate(${deg} 32 32)`} />
+        <rect key={deg} x="29" y="3" width="6" height="9" rx="1.5" fill="#7fb5f0" transform={`rotate(${deg} 32 32)`} />
       ))}
-      <circle cx="32" cy="32" r="21" fill="#081630" stroke="#5ec8ff" strokeWidth="4" />
-      <circle cx="32" cy="32" r="12" fill="none" stroke="#5ec8ff" strokeWidth="2" strokeDasharray="4 3" />
+      <circle cx="32" cy="32" r="21" fill="none" stroke="#7fb5f0" strokeWidth="4" />
       {[0, 120, 240].map((deg) => (
-        <rect key={deg} x="30" y="15" width="4" height="10" rx="1" fill="#8fdcff" transform={`rotate(${deg} 32 32)`} />
+        <rect key={deg} x="30" y="15" width="4" height="10" rx="1" fill="#7fb5f0" transform={`rotate(${deg} 32 32)`} />
       ))}
-      <circle cx="32" cy="32" r="4" fill="#5ec8ff" />
+      <circle cx="32" cy="32" r="4" fill="#7fb5f0" />
     </svg>
   );
 }
@@ -42,7 +41,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ size: s
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "radial-gradient(circle at 50% 35%, #14336a 0%, #060e1d 70%)",
+          background: "#191a1d",
           borderRadius: spec.maskable ? 0 : spec.px * 0.22,
         }}
       >

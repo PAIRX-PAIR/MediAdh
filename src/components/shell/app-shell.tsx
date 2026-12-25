@@ -1,7 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { AlertOctagon, Bell, CheckCheck, Ellipsis, LogOut, Megaphone, Menu, Wifi, WifiOff, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { AlertOctagon, Bell, CheckCheck, Ellipsis, LogOut, Megaphone, WifiOff, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
@@ -57,17 +57,17 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <PwaBridge />
       <ImpersonationBar />
-      <TopBar onBell={() => setDrawer(true)} onMenu={() => setMenuOpenedAt(pathname)} />
-      <AnnouncementTicker />
+      <TopBar onBell={() => setDrawer(true)} />
+      <Announcements />
       {data.demo && (
-        <div className="border-b border-vacant/30 bg-vacant/10 px-4 py-1.5 text-center text-xs text-vacant">
-          Modo demostración: datos ficticios que se reinician. No ingreses información real.
+        <div className="border-b border-line bg-panel-2 px-4 py-1.5 text-center text-[13px] text-ink-soft">
+          Demo con datos de ejemplo que se reinician
         </div>
       )}
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-3 sm:px-5 lg:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-8 px-4 sm:px-5 lg:px-8">
         <aside
-          className="sticky top-[76px] hidden h-[calc(100dvh-96px)] w-60 shrink-0 flex-col gap-1 overflow-y-auto overscroll-contain py-6 [scrollbar-width:thin] lg:flex"
+          className="sticky top-[76px] hidden h-[calc(100dvh-76px)] w-56 shrink-0 flex-col overflow-y-auto overscroll-contain py-6 [scrollbar-width:thin] lg:flex"
           aria-label="Navegación principal"
         >
           <GroupedNav nav={sidebar} isActive={isActive} />
@@ -83,9 +83,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Barra de tareas (mobile task bar) */}
       <nav
         aria-label="Barra de tareas"
-        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-night/90 backdrop-blur-xl lg:hidden"
+        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel lg:hidden"
       >
-        <div className="shimmer-line h-px w-full opacity-60" aria-hidden />
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {primary.map((item) => (
             <li key={item.href}>
@@ -107,15 +106,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function TopBar({ onBell, onMenu }: { onBell: () => void; onMenu: () => void }) {
+function TopBar({ onBell }: { onBell: () => void }) {
   const { data, connection } = useSync();
   return (
-    <header className="safe-top sticky top-0 z-40 border-b border-line bg-abyss/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-[60px] max-w-7xl items-center gap-3 px-3 sm:px-5 lg:px-8">
+    <header className="safe-top sticky top-0 z-40 border-b border-line bg-panel">
+      <div className="mx-auto flex h-[60px] max-w-7xl items-center gap-3 px-4 sm:px-5 lg:px-8">
         <Link href={data.me.isAdmin ? "/admin" : "/panel"} className="flex min-w-0 items-center gap-2.5" aria-label="Inicio">
           <BrandMark className="size-9 shrink-0" />
           <div className="min-w-0 leading-tight">
-            <p className="truncate font-display text-[15px] font-bold tracking-wide text-ink">
+            <p className="truncate text-[15px] font-semibold text-ink">
               {/* Phones get the short name so it is never cut in the middle. */}
               <span className="sm:hidden">
                 {data.settings.legal.tradeName || "S.M.I."}
@@ -141,70 +140,52 @@ function TopBar({ onBell, onMenu }: { onBell: () => void; onMenu: () => void }) 
             type="button"
             onClick={onBell}
             aria-label={`Avisos${data.unread ? `: ${data.unread} sin leer` : ""}`}
-            className="relative inline-flex size-11 items-center justify-center rounded-xl border border-line bg-panel/70 text-ink-soft transition hover:border-glow/60 hover:text-ink"
+            className="relative -mr-2 inline-flex size-11 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-hover hover:text-ink"
           >
-            <Bell className={cn("size-5", data.unread > 0 && "text-glow")} />
+            <Bell className="size-5" aria-hidden />
             {data.unread > 0 && (
-              <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-urgent px-1 font-mono text-[11px] font-bold text-white shadow-[0_0_12px_rgb(255_77_94/0.8)]">
+              <span className="absolute right-0.5 top-0.5 grid min-w-[18px] place-items-center rounded-full bg-urgent px-1 text-[11px] font-semibold tabular-nums text-on-alert">
                 {data.unread > 99 ? "99+" : data.unread}
               </span>
             )}
           </button>
-          {data.me.isAdmin && (
-            <button
-              type="button"
-              onClick={onMenu}
-              aria-label="Más opciones"
-              className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-panel/70 text-ink-soft lg:hidden"
-            >
-              <Menu className="size-5" />
-            </button>
-          )}
         </div>
       </div>
     </header>
   );
 }
 
+/** Con conexión no estorba: solo se ve cuando algo falla. */
 function ConnectionDot({ state }: { state: "online" | "syncing" | "offline" | "error" }) {
-  const label = { online: "En línea", syncing: "Sincronizando", offline: "Sin conexión", error: "Reconectando" }[state];
   const ok = state === "online" || state === "syncing";
   return (
-    <span className="hidden items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs text-muted sm:inline-flex" role="status" aria-live="polite">
-      {ok ? <Wifi className="size-3.5 text-done" /> : <WifiOff className="size-3.5 text-blocked" />}
-      <span className={cn("size-1.5 rounded-full", ok ? "bg-done shadow-[0_0_8px_var(--color-done)]" : "bg-blocked", state === "syncing" && "animate-pulse")} />
-      {label}
+    <span role="status" aria-live="polite" className={ok ? "sr-only" : "inline-flex items-center gap-1.5 text-[13px] font-medium text-blocked"}>
+      {!ok && <WifiOff className="size-4" aria-hidden />}
+      {ok ? "En línea" : state === "offline" ? "Sin conexión" : "Reconectando"}
     </span>
   );
 }
 
-function AnnouncementTicker() {
+/** Los avisos del negocio, quietos: se leen de una vez y no se cortan a mitad de frase. */
+function Announcements() {
   const { data } = useSync();
-  const reduce = useReducedMotion();
-  const items = data.announcements;
-  if (items.length === 0) return null;
-  const text = items.map((a) => `${a.level === "importante" ? "⚠ " : ""}${a.text}`).join("   ·   ");
+  const [first, ...rest] = [...data.announcements].sort((a, b) => Number(b.level === "importante") - Number(a.level === "importante"));
+  if (!first) return null;
   return (
-    <div className="relative z-30 flex items-center gap-3 overflow-hidden border-b border-glow/20 bg-navy-900/70 px-3 py-2 text-sm" role="region" aria-label="Avisos del taller">
-      <Megaphone className="size-4 shrink-0 text-glow" aria-hidden />
-      <div className="relative min-w-0 flex-1 overflow-hidden">
-        {reduce ? (
-          <p className="truncate text-ink-soft">{text}</p>
-        ) : (
-          <motion.p
-            className="whitespace-nowrap text-ink-soft"
-            animate={{ x: ["0%", "-50%"] }}
-            transition={{ duration: Math.max(18, text.length / 4), ease: "linear", repeat: Infinity }}
-          >
-            {text}
-            <span className="px-8" aria-hidden>
-              ·
-            </span>
-            <span aria-hidden>{text}</span>
-          </motion.p>
+    <section aria-label="Avisos del taller" className="border-b border-line bg-panel">
+      <div className="mx-auto flex max-w-7xl items-start gap-2 px-4 py-2 text-sm sm:px-5 lg:px-8">
+        <Megaphone className={cn("mt-0.5 size-4 shrink-0", first.level === "importante" ? "text-pending" : "text-muted")} aria-hidden />
+        <p className="line-clamp-2 min-w-0 text-ink-soft [overflow-wrap:anywhere]">
+          {first.level === "importante" && <span className="font-semibold text-ink">Importante: </span>}
+          {first.text.replace(/([ap])\. m\./g, "$1.\u00a0m.")}
+        </p>
+        {rest.length > 0 && (
+          <Link href={data.me.isAdmin ? "/admin/avisos" : "/panel#avisos"} className="ml-auto shrink-0 font-semibold text-accent hover:underline">
+            {rest.length} más
+          </Link>
         )}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -217,14 +198,13 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 font-display text-[15px] font-semibold tracking-wide transition",
-        active ? "bg-navy-700/50 text-ink shadow-glow" : "text-muted hover:bg-white/5 hover:text-ink",
+        "flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-[15px] transition-colors lg:min-h-9",
+        active ? "bg-panel-2 font-semibold text-ink" : "font-medium text-ink-soft hover:bg-hover hover:text-ink",
       )}
     >
-      {active && <motion.span layoutId="nav-active" className="absolute inset-y-2 left-0 w-1 rounded-full bg-glow shadow-[0_0_12px_var(--color-glow)]" />}
-      <Icon className={cn("size-5", active && "text-glow")} />
-      {item.label}
-      {count > 0 && <span className="ml-auto rounded-full bg-glow/15 px-2 py-0.5 font-mono text-xs text-glow">{count}</span>}
+      <Icon className={cn("size-[18px] shrink-0", active ? "text-accent" : "text-muted")} strokeWidth={1.75} aria-hidden />
+      <span className="min-w-0 truncate">{item.label}</span>
+      {count > 0 && <span className="ml-auto text-[13px] tabular-nums text-muted">{count}</span>}
     </Link>
   );
 }
@@ -237,19 +217,19 @@ function BottomLink({ item, active }: { item: NavItem; active: boolean }) {
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={cn("relative flex h-[64px] flex-col items-center justify-center gap-1 text-[11px] font-semibold tracking-wide", active ? "text-glow" : "text-muted")}
+      className={cn("relative flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium", active ? "text-ink" : "text-muted")}
     >
       {active && (
         <motion.span
           layoutId="tab-active"
-          className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-glow shadow-[0_0_14px_var(--color-glow)]"
-          transition={{ type: "spring", stiffness: 500, damping: 40 }}
+          className="absolute inset-x-3 top-0 h-0.5 bg-accent"
+          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
         />
       )}
       <span className="relative">
-        <Icon className={cn("size-6 transition", active && "drop-shadow-[0_0_8px_var(--color-glow)]")} />
+        <Icon className="size-[22px]" strokeWidth={1.75} aria-hidden />
         {count > 0 && (
-          <span className="absolute -right-2.5 -top-1.5 grid min-w-[18px] place-items-center rounded-full bg-urgent px-1 font-mono text-[10px] font-bold text-white">
+          <span className="absolute -right-2.5 -top-1.5 grid min-w-[18px] place-items-center rounded-full bg-urgent px-1 text-[11px] font-semibold leading-[18px] tabular-nums text-on-alert">
             {count > 9 ? "9+" : count}
           </span>
         )}
@@ -266,12 +246,12 @@ function MoreButton({ active, count, onClick }: { active: boolean; count: number
       type="button"
       onClick={onClick}
       aria-haspopup="dialog"
-      className={cn("relative flex h-[64px] w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold tracking-wide", active ? "text-glow" : "text-muted")}
+      className={cn("relative flex h-[64px] w-full flex-col items-center justify-center gap-1 text-xs font-medium", active ? "text-ink" : "text-muted")}
     >
       <span className="relative">
-        <Ellipsis className="size-6" />
+        <Ellipsis className="size-[22px]" strokeWidth={1.75} aria-hidden />
         {count > 0 && (
-          <span className="absolute -right-2.5 -top-1.5 grid min-w-[18px] place-items-center rounded-full bg-urgent px-1 font-mono text-[10px] font-bold text-white">
+          <span className="absolute -right-2.5 -top-1.5 grid min-w-[18px] place-items-center rounded-full bg-urgent px-1 text-[11px] font-semibold leading-[18px] tabular-nums text-on-alert">
             {count > 9 ? "9+" : count}
           </span>
         )}
@@ -292,7 +272,7 @@ function GroupedNav({ nav, isActive }: { nav: NavItem[]; isActive: (item: NavIte
     <>
       {groups.map(([group, items], i) => (
         <div key={group ?? i} className="flex flex-col gap-0.5">
-          {group && <p className={cn("hud-label px-3 pb-1 text-[0.65rem]", i > 0 && "pt-4")}>{group}</p>}
+          {group && <p className={cn("eyebrow px-3 pb-1", i > 0 && "pt-6")}>{group}</p>}
           {items.map((item) => (
             <NavLink key={item.href} item={item} active={isActive(item)} />
           ))}
@@ -381,9 +361,9 @@ function NotificationDrawer({ open, onClose }: { open: boolean; onClose: () => v
               <button
                 type="button"
                 onClick={() => openItem(n)}
-                className={cn("flex w-full gap-3 rounded-xl px-2 py-3 text-left transition hover:bg-white/5", !n.read && "bg-glow/5")}
+                className={cn("flex w-full gap-3 rounded-xl px-2 py-3 text-left transition-colors hover:bg-hover")}
               >
-                <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-line-strong" : n.urgent ? "bg-urgent shadow-[0_0_8px_var(--color-urgent)]" : "bg-glow shadow-[0_0_8px_var(--color-glow)]")} />
+                <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-line-strong" : n.urgent ? "bg-urgent" : "bg-accent")} />
                 <span className="min-w-0 flex-1">
                   <span className={cn("block text-sm", n.read ? "text-ink-soft" : "font-semibold text-ink")}>{n.title}</span>
                   <span className="mt-0.5 block text-sm text-muted">{n.body}</span>
@@ -423,17 +403,16 @@ function NotificationPopups() {
             <motion.div
               key={n.id}
               layout
-              initial={{ opacity: 0, y: -16, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 40 }}
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
               role="status"
-              className="hud-panel pointer-events-auto w-full max-w-sm overflow-hidden p-0 shadow-glow"
+              className="card pointer-events-auto w-full max-w-sm overflow-hidden p-0 shadow-panel "
             >
-              <div className="shimmer-line h-0.5" aria-hidden />
               <div className="flex gap-3 p-4">
-                <Bell className="mt-0.5 size-5 shrink-0 text-glow" aria-hidden />
+                <Bell className="mt-0.5 size-5 shrink-0 text-muted" aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <p className="font-display font-semibold text-ink">{n.title}</p>
+                  <p className=" font-semibold text-ink">{n.title}</p>
                   <p className="mt-0.5 text-sm text-ink-soft">{n.body}</p>
                   <div className="mt-3 flex gap-2">
                     {n.link && (
@@ -467,7 +446,7 @@ function NotificationPopups() {
                 Entendido
               </Button>
               {urgent.link && (
-                <Button onClick={() => acknowledge(urgent, true)} icon={<AlertOctagon className="size-5" />}>
+                <Button onClick={() => acknowledge(urgent, true)} icon={<AlertOctagon className="size-5" aria-hidden />}>
                   Atender ahora
                 </Button>
               )}
@@ -475,7 +454,6 @@ function NotificationPopups() {
           )
         }
       >
-        <div className="hazard-stripe -mx-5 -mt-4 mb-4 h-2" aria-hidden />
         <p className="text-base text-ink">{urgent?.body}</p>
         {urgent && <p className="mt-2 text-xs text-muted">{timeAgo(urgent.createdAt)}</p>}
       </Modal>

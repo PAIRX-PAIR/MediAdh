@@ -1,3 +1,4 @@
+import { isRealDate } from "@/lib/domain/time";
 import "server-only";
 import { z } from "zod";
 import { MAX_PARTS, PART_BYTES } from "@/lib/domain/files";
@@ -13,7 +14,9 @@ const process = z.enum(PROCESSES);
 const nullableId = z.union([entityId, z.null()]);
 const difficultyInput = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora inválida (HH:mm)");
-const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Mes inválido (AAAA-MM)");
+const month = z.string().regex(/^(?:19|20|21)\d{2}-(0[1-9]|1[0-2])$/, "Mes inválido (AAAA-MM)");
+/** Fecha y hora con año razonable: un ingreso en el año 9999 rompía las cuentas de días. */
+const instant = z.iso.datetime({ offset: true }).refine((v) => isRealDate(v.slice(0, 10)), "Esa fecha no existe.");
 const dueInput = z.union([z.object({ date, time }), z.null()]);
 const longText = (max: number) => text(max).default("");
 const satisfaction = z.union([z.number().int().min(1).max(5), z.null()]);
@@ -103,7 +106,7 @@ export const orderInput = z.object({
   urgent: z.boolean().default(false),
   quantity: z.number().int().min(1).max(1_000_000).default(1),
   condition: longText(1000),
-  receivedAt: z.union([z.iso.datetime({ offset: true }), z.null()]).default(null),
+  receivedAt: z.union([instant, z.null()]).default(null),
   due: dueInput.default(null),
   workItems: z.array(workItemInput).max(40).default([]),
   supplies: z.array(supplyInput).max(100).default([]),
@@ -121,7 +124,7 @@ export const orderPatchInput = z
     urgent: z.boolean(),
     quantity: z.number().int().min(1).max(1_000_000),
     condition: text(1000),
-    receivedAt: z.iso.datetime({ offset: true }),
+    receivedAt: instant,
     due: dueInput,
     workItems: z.array(workItemInput).max(40),
     supplies: z.array(supplyInput).max(100),

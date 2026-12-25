@@ -31,8 +31,8 @@ export function SetupForm() {
   };
 
   return (
-    <Panel corners>
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+    <Panel>
+      <form method="post" onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Field label="Clave de configuración (SETUP_KEY)" hint="Está en las variables de entorno de Vercel. Bórrala después de este paso.">
           {(id, d) => (
             <Input id={id} aria-describedby={d} type="password" autoComplete="off" required value={form.setupKey} onChange={(e) => set("setupKey", e.target.value)} />
@@ -60,18 +60,18 @@ export function SetupForm() {
             <Input id={id} aria-describedby={d} type="password" autoComplete="new-password" required value={form.password} onChange={(e) => set("password", e.target.value)} />
           )}
         </Field>
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-night/60 p-3.5 text-sm text-ink-soft">
-          <input type="checkbox" checked={form.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--color-glow)]" />
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-night p-3.5 text-sm text-ink-soft">
+          <input type="checkbox" checked={form.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" />
           <span>
             Acepto la{" "}
-            <Link href="/legal/datos" target="_blank" className="font-semibold text-glow underline-offset-4 hover:underline">
+            <Link href="/legal/datos" target="_blank" className="font-semibold text-accent underline-offset-4 hover:underline">
               política de tratamiento de datos
             </Link>
             .
           </span>
         </label>
         {error && (
-          <p role="alert" className="rounded-xl border border-blocked/40 bg-blocked/10 px-3.5 py-2.5 text-sm text-[#ffb3b8]">
+          <p role="alert" className="rounded-xl border border-blocked/40 bg-blocked/10 px-3.5 py-2.5 text-sm text-blocked">
             {error}
           </p>
         )}

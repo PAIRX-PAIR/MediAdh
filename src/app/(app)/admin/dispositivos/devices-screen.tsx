@@ -70,8 +70,8 @@ export function DevicesScreen() {
       />
 
       <Panel>
-        <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold text-ink">
-          <QrCode className="size-5 text-glow" aria-hidden /> Autorizar un celular
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-ink">
+          <QrCode className="size-5 text-muted" aria-hidden /> Autorizar un celular
         </h2>
         <div className="grid gap-4 sm:grid-cols-[12rem_1fr_auto] sm:items-end">
           <Field label="Código del celular" hint="Lo lee el escáner, o escríbelo (8 letras o números).">
@@ -119,7 +119,7 @@ export function DevicesScreen() {
       </Panel>
 
       <section aria-labelledby="celulares-title">
-        <h2 id="celulares-title" className="mb-3 font-display text-lg font-semibold text-ink">
+        <h2 id="celulares-title" className="mb-3 text-lg font-semibold text-ink">
           Celulares
         </h2>
         {!list ? (
@@ -129,7 +129,7 @@ export function DevicesScreen() {
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
             {list.devices.map((d) => (
-              <li key={d.id} className="hud-panel flex items-start justify-between gap-3 p-4">
+              <li key={d.id} className="card flex items-start justify-between gap-3 p-4">
                 <div className="min-w-0">
                   <p className="font-semibold text-ink">{d.operator ?? "Esperando aprobación"}</p>
                   <p className="text-sm text-muted">
@@ -263,7 +263,7 @@ function ScannerModal({ onClose, onCode }: { onClose: () => void; onCode: (code:
       ) : (
         <div className="relative overflow-hidden rounded-xl border border-line bg-black">
           <video ref={video} muted playsInline className="aspect-square w-full object-cover" aria-label="Vista de la cámara" />
-          <div className="pointer-events-none absolute inset-[18%] rounded-2xl border-2 border-glow/80 shadow-glow" aria-hidden />
+          <div className="pointer-events-none absolute inset-[18%] rounded-2xl border-2 border-accent/80 " aria-hidden />
         </div>
       )}
     </Modal>
